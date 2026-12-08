@@ -49,6 +49,58 @@ async function loadBitmap(blob) {
   }
 }
 
+const isHeic = (file) =>
+  /image\/hei[cf]/i.test(file?.type || '') || /\.(heic|heif)$/i.test(file?.name || '');
+
+/**
+ * iPhone HEIC/HEIF photos are converted to JPEG in the browser, so they can be
+ * cropped and uploaded like any other photo. Other files are returned unchanged.
+ * The converter (heic2any, about 1 MB) is only downloaded when a HEIC photo is chosen.
+ * If conversion fails the original is returned and checkImageFile() reports it.
+ */
+export async function prepareImageFile(file) {
+  if (!file || !isHeic(file)) return file;
+  // Safari can open HEIC natively; no need to convert there
+  try {
+    const bmp = await loadBitmap(file);
+    if (typeof bmp.close === 'function') bmp.close();
+    return file;
+  } catch {
+    // not readable here: convert below
+  }
+  try {
+    const { default: heic2any } = await import('heic2any');
+    const out = await heic2any({ blob: file, toType: 'image/jpeg', quality: 0.9 });
+    const blob = Array.isArray(out) ? out[0] : out; // multi-image HEIC: take the first
+    const base = (file.name || 'photo').replace(/\.[^.]+$/, '');
+    return new File([blob], `${base}.jpg`, { type: 'image/jpeg' });
+  } catch (err) {
+    console.warn('HEIC conversion failed', err);
+    return file;
+  }
+}
+
+/**
+ * Check that the browser can open this photo before we try to crop or upload it.
+ * Returns null when it is fine, otherwise { code, ... } where code is one of
+ * 'notImage' | 'tooLarge' | 'heic' | 'unreadable' (translated by the caller).
+ * iPhone HEIC photos, for example, cannot be opened by Chrome on Windows.
+ */
+export async function checkImageFile(file, { maxBytes = 15 * 1024 * 1024 } = {}) {
+  if (!file) return { code: 'unreadable' };
+  if (file.type && !file.type.startsWith('image/') && !isHeic(file)) return { code: 'notImage' };
+  if (file.size > maxBytes) {
+    return { code: 'tooLarge', size: Math.round(file.size / 1048576), limit: Math.round(maxBytes / 1048576) };
+  }
+  try {
+    const bmp = await loadBitmap(file);
+    if (typeof bmp.close === 'function') bmp.close();
+    return null;
+  } catch {
+    return { code: isHeic(file) ? 'heic' : 'unreadable' };
+  }
+}
+
 /**
  * Shrink an image so its longest side is at most `maxSize` pixels and
  * re-encode it as JPEG. Returns a File ready for FormData. If the image is

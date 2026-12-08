@@ -1,10 +1,8 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import './App.css';
 import Login from './Component/Login';
 import Register from './Component/Register';
-import AdminLogin from './Component/AdminLogin';
-import AdminRegister from './Component/AdminRegister';
 import ProtectedRoute from './Component/ProtectedRoute';
 import Dashboard from './Component/Dashboard';
 import Details from './Component/Details';
@@ -13,8 +11,11 @@ import Admin from './Component/admin';
 import AdminProtectedRoute from './Component/AdminProtectedRoute';
 import ForgotPasswordEmail from './Component/ForgotPasswordEmail';
 import ForgotPasswordOTP from './Component/ForgotPasswordOTP';
+import { useLanguage } from './i18n';
 
 function App() {
+  // Subscribing here re-renders every screen when the language changes, without losing form state.
+  useLanguage();
   return (
     <Router>
       <div className="min-h-screen bg-gray-50 font-sans antialiased">
@@ -24,8 +25,9 @@ function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPasswordEmail />} />
           <Route path="/forgot-password-otp" element={<ForgotPasswordOTP />} />
-          <Route path="/admin/login" element={<AdminLogin />} />
-          <Route path="/admin/register" element={<AdminRegister />} />
+          {/* One sign-in page for members and admins; old admin URLs redirect there */}
+          <Route path="/admin/login" element={<Navigate to="/login" replace />} />
+          <Route path="/admin/register" element={<Navigate to="/login" replace />} />
           <Route path='/details/:id' element={<Details />} />
           <Route
             exact
@@ -70,7 +72,7 @@ function App() {
             }
           />
           <Route
-            path="/admin/settings"
+            path="/admin/admins"
             element={
                 <AdminProtectedRoute>
                     <Admin />

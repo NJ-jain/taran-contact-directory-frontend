@@ -10,6 +10,7 @@ import {
     sendPhoneOtpApi,
     verifyPhoneOtpApi
 } from '../../api/authApi';
+import { saveSession } from '../../utils/authToken';
 
 export const phoneLoginThunk = createAsyncThunk(
     'auth/phoneLogin',
@@ -130,6 +131,7 @@ const authSlice = createSlice({
         },
         logout: (state) => {
             state.user = null;
+            state.admin = null;
             state.error = null;
             state.phoneOtpSent = false;
             state.phoneOtpData = null;
@@ -183,10 +185,11 @@ const authSlice = createSlice({
             })
             .addCase(loginUserThunk.fulfilled, (state, action) => {
                 state.loading = false;
-                state.user = action.payload;
-                if (action.payload?.token) {
-                    localStorage.setItem('authorization', action.payload.token);
-                }
+                // One sign-in for everyone: the server says which role this account has
+                const role = action.payload?.role === 'admin' ? 'admin' : 'user';
+                saveSession(role, action.payload?.token);
+                state.user = role === 'user' ? action.payload : null;
+                state.admin = role === 'admin' ? action.payload.admin : null;
             })
             .addCase(loginUserThunk.rejected, (state, action) => {
                 state.loading = false;

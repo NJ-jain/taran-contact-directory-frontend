@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { registerUserThunk } from '../features/auth/authSlice';
 import { Mail, Lock, User, MapPin, FileText, ArrowRight } from 'lucide-react';
+import { t } from '../i18n';
 
 const Register = () => {
     const navigate = useNavigate();
@@ -17,12 +18,12 @@ const Register = () => {
     });
 
     const categoryOptions = [
-        { value: "", label: "Select Category" },
-        { value: "ashoka_garden", label: "Ashoka Garden 🌳" },
-        { value: "kolar", label: "Kolar 🏞️" },
-        { value: "mandideep", label: "Mandideep 🏭" },
-        { value: "pansheel_nagar", label: "Pansheel Nagar 🏘️" },
-        { value: "mangalvara", label: "Mangalvara 🕌" }
+        { value: "", label: t('register.selectCategory') },
+        { value: "ashoka_garden", label: `${t('areas.ashoka_garden')} 🌳` },
+        { value: "kolar", label: `${t('areas.kolar')} 🏞️` },
+        { value: "mandideep", label: `${t('areas.mandideep')} 🏭` },
+        { value: "pansheel_nagar", label: `${t('areas.pansheel_nagar')} 🏘️` },
+        { value: "mangalvara", label: `${t('areas.mangalvara')} 🕌` }
     ];
 
     const handleChange = (e) => {
@@ -42,7 +43,7 @@ const Register = () => {
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-primary-50 via-white to-primary-100 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+        <div className="auth-bg flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
             <div className="max-w-md w-full space-y-8">
                 {/* Header */}
                 <div className="text-center">
@@ -50,20 +51,20 @@ const Register = () => {
                         <User className="h-8 w-8 text-white" />
                     </div>
                     <h2 className="mt-6 text-3xl font-bold text-gray-900">
-                        Create Account
+                        {t('register.title')}
                     </h2>
                     <p className="mt-2 text-sm text-gray-600">
-                        Join Taran Contact Directory today
+                        {t('register.subtitle')}
                     </p>
                 </div>
 
                 {/* Form */}
-                <div className="bg-white rounded-xl shadow-soft border border-gray-100 p-8">
+                <div className="bg-white/85 backdrop-blur-xl rounded-3xl shadow-lift border border-white p-6 sm:p-8 animate-slide-up">
                     <form className="space-y-6" onSubmit={handleSubmit}>
                         {/* Email Field */}
                         <div>
                             <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
-                                Email address
+                                {t('common.emailAddress')}
                             </label>
                             <div className="relative">
                                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -77,8 +78,8 @@ const Register = () => {
                                     required
                                     value={formData.email}
                                     onChange={handleChange}
-                                    className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-200"
-                                    placeholder="Enter your email"
+                                    className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-xl leading-5 bg-gray-50/70 placeholder-gray-400 focus:outline-none focus:bg-white focus:ring-4 focus:ring-brand-100 focus:border-brand-400 transition-all duration-200"
+                                    placeholder={t('common.enterEmail')}
                                 />
                             </div>
                         </div>
@@ -86,7 +87,7 @@ const Register = () => {
                         {/* Password Field */}
                         <div>
                             <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
-                                Password
+                                {t('common.password')}
                             </label>
                             <div className="relative">
                                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -100,8 +101,8 @@ const Register = () => {
                                     required
                                     value={formData.password}
                                     onChange={handleChange}
-                                    className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-200"
-                                    placeholder="Create a password"
+                                    className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-xl leading-5 bg-gray-50/70 placeholder-gray-400 focus:outline-none focus:bg-white focus:ring-4 focus:ring-brand-100 focus:border-brand-400 transition-all duration-200"
+                                    placeholder={t('register.passwordPlaceholder')}
                                 />
                             </div>
                         </div>
@@ -109,7 +110,7 @@ const Register = () => {
                         {/* Category Field */}
                         <div>
                             <label htmlFor="category" className="block text-sm font-medium text-gray-700 mb-2">
-                                Location Category
+                                {t('register.locationCategory')}
                             </label>
                             <div className="relative">
                                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -140,7 +141,7 @@ const Register = () => {
                         {/* About Field */}
                         <div>
                             <label htmlFor="aboutUs" className="block text-sm font-medium text-gray-700 mb-2">
-                                About You
+                                {t('register.about')}
                             </label>
                             <div className="relative">
                                 <div className="absolute top-3 left-3 flex items-center pointer-events-none">
@@ -152,8 +153,8 @@ const Register = () => {
                                     value={formData.aboutUs}
                                     onChange={handleChange}
                                     rows="4"
-                                    className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-200 resize-none"
-                                    placeholder="Tell us about yourself..."
+                                    className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-xl leading-5 bg-gray-50/70 placeholder-gray-400 focus:outline-none focus:bg-white focus:ring-4 focus:ring-brand-100 focus:border-brand-400 transition-all duration-200 resize-none"
+                                    placeholder={t('register.aboutPlaceholder')}
                                 />
                             </div>
                         </div>
@@ -178,16 +179,16 @@ const Register = () => {
                         <button
                             type="submit"
                             disabled={loading}
-                            className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-lg text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-medium hover:shadow-lg"
+                            className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-semibold rounded-xl text-white bg-brand-700 hover:bg-brand-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 hover:-translate-y-0.5"
                         >
                             {loading ? (
                                 <div className="flex items-center">
                                     <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                                    Creating account...
+                                    {t('register.submitting')}
                                 </div>
                             ) : (
                                 <div className="flex items-center">
-                                    Create account
+                                    {t('register.submit')}
                                     <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform duration-200" />
                                 </div>
                             )}
@@ -201,7 +202,7 @@ const Register = () => {
                                 <div className="w-full border-t border-gray-300" />
                             </div>
                             <div className="relative flex justify-center text-sm">
-                                <span className="px-2 bg-white text-gray-500">Already have an account?</span>
+                                <span className="px-2 bg-white text-gray-500">{t('register.haveAccount')}</span>
                             </div>
                         </div>
                     </div>
@@ -212,7 +213,7 @@ const Register = () => {
                             onClick={() => navigate('/login')}
                             className="w-full flex justify-center py-2 px-4 border border-gray-300 rounded-lg shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 transition-all duration-200"
                         >
-                            Sign in to existing account
+                            {t('register.signInExisting')}
                         </button>
                     </div>
                 </div>

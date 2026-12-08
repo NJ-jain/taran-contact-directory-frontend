@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
+import { t } from '../../i18n';
 
 // Small dependency-free SVG charts for the admin dashboard.
 
 export const COLORS = {
-    accounts: '#2563eb', // blue-600
-    members: '#0d9488', // teal-600
-    approved: '#16a34a', // green-600
-    pending: '#f59e0b', // amber-500
-    empty: '#cbd5e1', // slate-300
+    accounts: '#1f6b52', // brand-600
+    members: '#78bca0', // brand-300
+    approved: '#459c7d', // brand-400
+    pending: '#fbbf24', // amber-400
+    empty: '#e1e5e2', // gray-200
 };
 
 export const Legend = ({ items }) => (
@@ -45,7 +46,7 @@ export const GroupedBarChart = ({ data, series, height = 220, onBarClick }) => {
                     const y = pad.top + innerH - (t / niceMax) * innerH;
                     return (
                         <g key={t}>
-                            <line x1={pad.left} x2={width - pad.right} y1={y} y2={y} stroke="#e5e7eb" />
+                            <line x1={pad.left} x2={width - pad.right} y1={y} y2={y} stroke="#e1e5e2" strokeDasharray={t ? "4 4" : undefined} />
                             <text x={pad.left - 6} y={y + 4} textAnchor="end" fontSize="11" fill="#9ca3af">
                                 {t}
                             </text>
@@ -64,7 +65,7 @@ export const GroupedBarChart = ({ data, series, height = 220, onBarClick }) => {
                             onClick={() => onBarClick?.(d)}
                             className={onBarClick ? 'cursor-pointer' : undefined}
                         >
-                            <rect x={gx} y={pad.top} width={group} height={innerH} fill={isHover ? '#f1f5f9' : 'transparent'} />
+                            <rect x={gx} y={pad.top} width={group} height={innerH} rx="8" fill={isHover ? '#eef7f3' : 'transparent'} />
                             {series.map((s, si) => {
                                 const v = d.values[s.key] || 0;
                                 const h = (v / niceMax) * innerH;
@@ -75,7 +76,7 @@ export const GroupedBarChart = ({ data, series, height = 220, onBarClick }) => {
                                         y={pad.top + innerH - h}
                                         width={barW - 2}
                                         height={Math.max(h, v ? 2 : 0)}
-                                        rx="2"
+                                        rx="3"
                                         fill={s.color}
                                     />
                                 );
@@ -89,7 +90,7 @@ export const GroupedBarChart = ({ data, series, height = 220, onBarClick }) => {
             </svg>
             {hover !== null && data[hover] && (
                 <div
-                    className="pointer-events-none absolute top-0 rounded-md bg-gray-900 px-3 py-2 text-xs text-white shadow-lg"
+                    className="pointer-events-none absolute top-0 rounded-xl bg-ink px-3 py-2 text-xs text-white shadow-lift"
                     style={{
                         left: `${((pad.left + (hover + 0.5) * group) / width) * 100}%`,
                         transform: 'translateX(-50%)',
@@ -121,10 +122,10 @@ export const DonutChart = ({ segments, centerLabel, centerValue, onSegmentClick,
     const shown = hover ? segments.find((s) => s.key === hover) : null;
 
     return (
-        <div className="flex flex-col sm:flex-row items-center gap-6">
-            <svg viewBox="0 0 200 200" className="w-44 h-44 shrink-0">
+        <div className="flex flex-col items-center gap-5">
+            <svg viewBox="0 0 200 200" className="w-48 h-48 shrink-0">
                 <g transform="rotate(-90 100 100)">
-                <circle cx="100" cy="100" r={r} fill="none" stroke="#f1f5f9" strokeWidth={stroke} />
+                <circle cx="100" cy="100" r={r} fill="none" stroke="#eff1ef" strokeWidth={stroke} />
                 {total > 0 &&
                     segments.map((s) => {
                         const len = (s.value / total) * c;
@@ -137,6 +138,7 @@ export const DonutChart = ({ segments, centerLabel, centerValue, onSegmentClick,
                                 fill="none"
                                 stroke={s.color}
                                 strokeWidth={hover === s.key || active === s.key ? stroke + 6 : stroke}
+                                strokeLinecap="butt"
                                 strokeDasharray={`${len} ${c - len}`}
                                 strokeDashoffset={-offset}
                                 className="cursor-pointer transition-all"
@@ -150,7 +152,7 @@ export const DonutChart = ({ segments, centerLabel, centerValue, onSegmentClick,
                     })}
                 </g>
                 <g>
-                    <text x="100" y="96" textAnchor="middle" fontSize="28" fontWeight="700" fill="#111827">
+                    <text x="100" y="96" textAnchor="middle" fontSize="28" fontWeight="700" fill="#161c19">
                         {shown ? shown.value : centerValue}
                     </text>
                     <text x="100" y="118" textAnchor="middle" fontSize="12" fill="#6b7280">
@@ -168,7 +170,7 @@ export const DonutChart = ({ segments, centerLabel, centerValue, onSegmentClick,
                                 onClick={() => onSegmentClick?.(s.key)}
                                 onMouseEnter={() => setHover(s.key)}
                                 onMouseLeave={() => setHover(null)}
-                                className={`flex w-full items-center justify-between rounded-md px-2 py-1.5 text-sm transition-colors ${
+                                className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-sm transition-colors ${
                                     active === s.key ? 'bg-gray-100' : 'hover:bg-gray-50'
                                 }`}
                             >
@@ -192,7 +194,7 @@ export const DonutChart = ({ segments, centerLabel, centerValue, onSegmentClick,
  * Horizontal stacked bars, one row per item.
  * rows: [{ key, label, parts: [{ key, value, color, label }] }]
  */
-export const StackedBarList = ({ rows, onRowClick, active, emptyText = 'No data yet' }) => {
+export const StackedBarList = ({ rows, onRowClick, active, emptyText = t('admin.charts.noData') }) => {
     const max = Math.max(1, ...rows.map((r) => r.parts.reduce((a, p) => a + p.value, 0)));
     if (!rows.length) return <p className="text-sm text-gray-500">{emptyText}</p>;
     return (
@@ -205,7 +207,7 @@ export const StackedBarList = ({ rows, onRowClick, active, emptyText = 'No data 
                             type="button"
                             onClick={() => onRowClick?.(r.key)}
                             className={`group w-full text-left rounded-md p-1.5 -m-1.5 transition-colors ${
-                                active === r.key ? 'bg-blue-50' : 'hover:bg-gray-50'
+                                active === r.key ? 'bg-brand-50' : 'hover:bg-gray-50'
                             }`}
                             title={r.parts.map((p) => `${p.label}: ${p.value}`).join(' · ')}
                         >
@@ -213,7 +215,7 @@ export const StackedBarList = ({ rows, onRowClick, active, emptyText = 'No data 
                                 <span className="text-gray-700">{r.label}</span>
                                 <span className="tabular-nums font-medium text-gray-900">{total}</span>
                             </div>
-                            <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-gray-100">
+                            <div className="flex h-2.5 w-full gap-0.5 overflow-hidden rounded-full bg-gray-100">
                                 {r.parts.map((p) => (
                                     <div
                                         key={p.key}
@@ -231,7 +233,7 @@ export const StackedBarList = ({ rows, onRowClick, active, emptyText = 'No data 
 };
 
 /** Simple percentage bars: rows [{ key, label, value, total }] */
-export const PercentBars = ({ rows, color = COLORS.members }) => (
+export const PercentBars = ({ rows, color = '#1f6b52' }) => (
     <ul className="space-y-3">
         {rows.map((r) => {
             const pct = r.total ? Math.round((r.value / r.total) * 100) : 0;

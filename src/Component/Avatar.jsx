@@ -1,16 +1,16 @@
 import React, { useState } from 'react';
 import { ikUrl } from '../utils/imageUtils';
 
-// Generates consistent, aesthetic gradients based on name
+// Consistent flat background colour per name
 const GRADIENTS = [
-  'from-blue-500 to-indigo-600',
-  'from-purple-500 to-pink-600',
-  'from-emerald-500 to-teal-600',
-  'from-amber-500 to-orange-600',
-  'from-rose-500 to-red-600',
-  'from-cyan-500 to-blue-600',
-  'from-fuchsia-500 to-purple-600',
-  'from-violet-500 to-purple-700',
+  'bg-brand-600',
+  'bg-brand-800',
+  'bg-marigold-500',
+  'bg-[#8a4b2f]',
+  'bg-[#3f5e7a]',
+  'bg-[#6b5a2e]',
+  'bg-[#5b4a6b]',
+  'bg-[#2f6a6a]',
 ];
 
 const getGradientForName = (name = '') => {
@@ -83,7 +83,7 @@ const Avatar = ({
 
   return (
     <div
-      className={`relative flex-shrink-0 rounded-full overflow-hidden flex items-center justify-center font-semibold text-white bg-gradient-to-br ${gradient} shadow-inner select-none ${sizeClasses} ${className}`}
+      className={`relative flex-shrink-0 rounded-full overflow-hidden flex items-center justify-center font-semibold text-white ${gradient} select-none ${sizeClasses} ${className}`}
       title={fullName}
       aria-label={fullName}
     >

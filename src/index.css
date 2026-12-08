@@ -1,21 +1,89 @@
-/* Import Inter font for better typography */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Base styles */
-body {
-  margin: 0;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+/* ---------- Base ---------- */
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    margin: 0;
+    @apply bg-canvas font-sans text-gray-800 antialiased;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display tracking-tight text-gray-900;
+  }
+  ::selection {
+    @apply bg-brand-200 text-brand-950;
+  }
+  :focus-visible {
+    @apply outline-none ring-2 ring-brand-500/60 ring-offset-2 ring-offset-white;
+  }
+  input, select, textarea {
+    @apply accent-brand-600;
+  }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  /* Slim scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: theme('colors.gray.300') transparent;
+  }
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+/* ---------- Reusable pieces ---------- */
+@layer components {
+  /* Plain page background for sign-in pages, with the toran edge along the top */
+  .auth-bg {
+    @apply relative min-h-screen overflow-hidden bg-canvas;
+  }
+  .auth-bg::before {
+    content: '';
+    @apply pointer-events-none absolute inset-x-0 top-0 h-2;
+    background-color: theme('colors.brand.900');
+  }
+  .auth-bg::after {
+    content: '';
+    @apply pointer-events-none absolute inset-x-0 top-2 h-2;
+    background-image:
+      linear-gradient(135deg, theme('colors.marigold.400') 50%, transparent 50%),
+      linear-gradient(225deg, theme('colors.marigold.400') 50%, transparent 50%);
+    background-size: 16px 8px;
+    background-repeat: repeat-x;
+  }
+  .auth-bg > * {
+    @apply relative;
+  }
+
+  /* Header band: solid neem green ending in a marigold toran edge */
+  .hero-band {
+    @apply relative text-white;
+    background-color: theme('colors.brand.900');
+  }
+  .hero-band::after {
+    content: '';
+    @apply pointer-events-none absolute inset-x-0 bottom-0 h-2 translate-y-full;
+    background-image:
+      linear-gradient(135deg, theme('colors.marigold.400') 50%, transparent 50%),
+      linear-gradient(225deg, theme('colors.marigold.400') 50%, transparent 50%);
+    background-size: 16px 8px;
+    background-repeat: repeat-x;
+  }
+  /* Rounded variant (admin overview card): keep the toran inside the card */
+  .hero-band.rounded-3xl {
+    @apply overflow-hidden pb-9;
+  }
+  .hero-band.rounded-3xl::after {
+    @apply translate-y-0;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
 }

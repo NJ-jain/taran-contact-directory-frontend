@@ -18,13 +18,14 @@ import {
   X, 
   RefreshCw
 } from 'lucide-react';
+import { t } from '../i18n';
 
 const CATEGORY_LABELS = {
-  ashoka_garden: 'Ashoka Garden 🌳',
-  kolar: 'Kolar 🏞️',
-  mandideep: 'Mandideep 🏭',
-  pansheel_nagar: 'Pansheel Nagar 🏘️',
-  mangalvara: 'Mangalvara 🕌',
+  get ashoka_garden() { return `${t('areas.ashoka_garden')} 🌳`; },
+  get kolar() { return `${t('areas.kolar')} 🏞️`; },
+  get mandideep() { return `${t('areas.mandideep')} 🏭`; },
+  get pansheel_nagar() { return `${t('areas.pansheel_nagar')} 🏘️`; },
+  get mangalvara() { return `${t('areas.mangalvara')} 🕌`; },
 };
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
@@ -149,33 +150,33 @@ const Dashboard = () => {
   return (
     <>
       <Navbar />
-      <div className="min-h-screen bg-slate-50/60 pb-16">
+      <div className="min-h-screen bg-canvas pb-16">
         {/* Loading Overlay */}
         {loading && (
           <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex justify-center items-center z-50">
             <div className="bg-white rounded-2xl p-6 shadow-2xl flex flex-col items-center">
               <div className="animate-spin rounded-full h-10 w-10 border-3 border-primary-600 border-t-transparent"></div>
-              <p className="mt-3 text-gray-700 font-medium text-sm">Loading contacts...</p>
+              <p className="mt-3 text-gray-700 font-medium text-sm">{t('directory.loading')}</p>
             </div>
           </div>
         )}
 
 
             {/* Hero / Header Section */}
-            <div className="bg-white border-b border-gray-200/80 shadow-xs">
-              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div className="hero-band pb-20">
+              <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-4">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
               <div>
                 <div className="flex items-center space-x-2">
-                  <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">
-                    Directory
+                  <h1 className="text-3xl sm:text-4xl font-extrabold !text-white tracking-tight">
+                    {t('directory.title')}
                   </h1>
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary-100 text-primary-800">
-                    {filteredMembers.length} {filteredMembers.length === 1 ? 'contact' : 'contacts'}
+                  <span className="inline-flex shrink-0 whitespace-nowrap items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-white/15 text-white ring-1 ring-inset ring-white/25 backdrop-blur">
+                    {t(filteredMembers.length === 1 ? 'common.contactCountOne' : 'common.contactCountMany', { count: filteredMembers.length })}
                   </span>
                 </div>
-                <p className="text-sm text-gray-500 mt-1">
-                  Browse and connect with verified community members
+                <p className="text-sm sm:text-base text-brand-100/85 mt-2 max-w-xl">
+                  {t('directory.subtitle')}
                 </p>
               </div>
 
@@ -183,43 +184,48 @@ const Dashboard = () => {
               <div className="flex items-center space-x-2">
                 <button
                   onClick={() => dispatch(getAllMembersThunk())}
-                  className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-xl transition-colors"
-                  title="Refresh contacts"
+                  className="p-2.5 text-white/80 hover:text-white bg-white/10 hover:bg-white/20 ring-1 ring-inset ring-white/20 rounded-xl transition-colors"
+                  title={t('directory.refresh')}
                 >
                   <RefreshCw className="h-4 w-4" />
                 </button>
 
-                <div className="flex items-center bg-gray-100 p-1 rounded-xl">
+                <div className="flex items-center bg-white/10 ring-1 ring-inset ring-white/20 p-1 rounded-xl backdrop-blur">
                   <button
                     onClick={() => handleViewModeChange('grid')}
                     className={`inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
                       viewMode === 'grid'
-                        ? 'bg-white text-gray-900 shadow-xs font-semibold'
-                        : 'text-gray-500 hover:text-gray-900'
+                        ? 'bg-white text-brand-800 shadow-xs font-semibold'
+                        : 'text-white/75 hover:text-white'
                     }`}
-                    title="Grid View"
+                    title={t('directory.gridView')}
                   >
                     <Grid3X3 className="w-3.5 h-3.5 mr-1.5" />
-                    Grid
+                    {t('directory.grid')}
                   </button>
                   <button
                     onClick={() => handleViewModeChange('list')}
                     className={`inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
                       viewMode === 'list'
-                        ? 'bg-white text-gray-900 shadow-xs font-semibold'
-                        : 'text-gray-500 hover:text-gray-900'
+                        ? 'bg-white text-brand-800 shadow-xs font-semibold'
+                        : 'text-white/75 hover:text-white'
                     }`}
-                    title="List View"
+                    title={t('directory.listView')}
                   >
                     <List className="w-3.5 h-3.5 mr-1.5" />
-                    List
+                    {t('directory.list')}
                   </button>
                 </div>
               </div>
             </div>
 
-            {/* Search and Category Filter Bar */}
-            <div className="mt-5 flex flex-col sm:flex-row gap-3">
+              </div>
+            </div>
+
+            {/* Search, area filter and A-Z in a floating card over the hero */}
+            <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-14">
+              <div className="rounded-2xl border border-gray-200/70 bg-white p-4 sm:p-5 shadow-medium">
+            <div className="flex flex-col sm:flex-row gap-3">
               {/* Search input */}
               <div className="relative flex-1">
                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
@@ -227,8 +233,8 @@ const Dashboard = () => {
                 </div>
                 <input
                   type="text"
-                  placeholder="Search by name, phone, email, address..."
-                  className="block w-full pl-10 pr-9 py-2.5 bg-gray-50/80 border border-gray-200 rounded-xl text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent focus:bg-white transition-all"
+                  placeholder={t('directory.searchPlaceholder')}
+                  className="block w-full pl-10 pr-9 py-2.5 bg-gray-50/80 border border-gray-200 rounded-xl text-sm placeholder-gray-400 focus:outline-none focus:ring-4 focus:ring-brand-100 focus:border-brand-400 focus:bg-white transition-all"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
@@ -248,9 +254,9 @@ const Dashboard = () => {
                   <select
                     value={selectedCategory}
                     onChange={(e) => setSelectedCategory(e.target.value)}
-                    className="block w-full py-2.5 px-3 bg-gray-50/80 border border-gray-200 rounded-xl text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent focus:bg-white transition-all"
+                    className="block w-full py-2.5 px-3 bg-gray-50/80 border border-gray-200 rounded-xl text-sm text-gray-700 focus:outline-none focus:ring-4 focus:ring-brand-100 focus:border-brand-400 focus:bg-white transition-all"
                   >
-                    <option value="ALL">All Areas / Categories</option>
+                    <option value="ALL">{t('directory.allAreas')}</option>
                     {availableCategories.map((cat) => (
                       <option key={cat} value={cat}>
                         {CATEGORY_LABELS[cat] || cat}
@@ -268,11 +274,11 @@ const Dashboard = () => {
                   onClick={() => setSelectedLetter('ALL')}
                   className={`px-3 py-1 rounded-lg text-xs font-medium transition-all ${
                     selectedLetter === 'ALL'
-                      ? 'bg-primary-600 text-white shadow-xs'
+                      ? 'bg-brand-600 text-white shadow-glow'
                       : 'text-gray-600 hover:bg-gray-100'
                   }`}
                 >
-                  All
+                  {t('common.all')}
                 </button>
                 {ALPHABET.map((letter) => {
                   const hasContacts = availableLetters.has(letter);
@@ -284,7 +290,7 @@ const Dashboard = () => {
                       onClick={() => setSelectedLetter(letter)}
                       className={`w-7 h-7 rounded-lg text-xs font-semibold flex items-center justify-center transition-all ${
                         isSelected
-                          ? 'bg-primary-600 text-white shadow-xs'
+                          ? 'bg-brand-600 text-white shadow-glow'
                           : hasContacts
                           ? 'text-gray-700 hover:bg-gray-100 hover:text-primary-600'
                           : 'text-gray-300 cursor-not-allowed'
@@ -308,7 +314,7 @@ const Dashboard = () => {
                 <X className="h-4 w-4 text-red-600" />
               </div>
               <div>
-                <h3 className="text-sm font-semibold text-red-800">Unable to load contacts</h3>
+                <h3 className="text-sm font-semibold text-red-800">{t('directory.loadError')}</h3>
                 <p className="text-xs text-red-600 mt-0.5">{error.message || String(error)}</p>
               </div>
             </div>
@@ -318,10 +324,10 @@ const Dashboard = () => {
           {(selectedLetter !== 'ALL' || selectedCategory !== 'ALL' || searchTerm) && (
             <div className="mb-5 flex items-center justify-between flex-wrap gap-2 text-xs">
               <div className="flex items-center space-x-2 flex-wrap gap-y-1">
-                <span className="text-gray-500 font-medium">Active filters:</span>
+                <span className="text-gray-500 font-medium">{t('directory.activeFilters')}</span>
                 {searchTerm && (
                   <span className="inline-flex items-center px-2.5 py-1 bg-white border border-gray-200 rounded-lg text-gray-700">
-                    Query: "{searchTerm}"
+                    {t('directory.filterQuery', { query: searchTerm })}
                     <button onClick={() => setSearchTerm('')} className="ml-1.5 text-gray-400 hover:text-gray-600">
                       <X className="h-3 w-3" />
                     </button>
@@ -329,7 +335,7 @@ const Dashboard = () => {
                 )}
                 {selectedLetter !== 'ALL' && (
                   <span className="inline-flex items-center px-2.5 py-1 bg-white border border-gray-200 rounded-lg text-gray-700">
-                    Letter: {selectedLetter}
+                    {t('directory.filterLetter')} {selectedLetter}
                     <button onClick={() => setSelectedLetter('ALL')} className="ml-1.5 text-gray-400 hover:text-gray-600">
                       <X className="h-3 w-3" />
                     </button>
@@ -337,7 +343,7 @@ const Dashboard = () => {
                 )}
                 {selectedCategory !== 'ALL' && (
                   <span className="inline-flex items-center px-2.5 py-1 bg-white border border-gray-200 rounded-lg text-gray-700">
-                    Area: {CATEGORY_LABELS[selectedCategory] || selectedCategory}
+                    {t('directory.filterArea')} {CATEGORY_LABELS[selectedCategory] || selectedCategory}
                     <button onClick={() => setSelectedCategory('ALL')} className="ml-1.5 text-gray-400 hover:text-gray-600">
                       <X className="h-3 w-3" />
                     </button>
@@ -348,7 +354,7 @@ const Dashboard = () => {
                 onClick={clearFilters}
                 className="text-primary-600 hover:text-primary-700 font-semibold"
               >
-                Clear all filters
+                {t('directory.clearFilters')}
               </button>
             </div>
           )}
@@ -364,7 +370,7 @@ const Dashboard = () => {
                     <div
                       key={member._id}
                       onClick={() => handleDetailsClick(member._id)}
-                      className="group bg-white rounded-2xl border border-gray-200/80 shadow-xs hover:shadow-lg hover:border-primary-200 transition-all duration-200 cursor-pointer overflow-hidden flex flex-col justify-between"
+                      className="group relative bg-white rounded-2xl border border-gray-200/70 shadow-soft hover:shadow-lift hover:border-brand-200 transition-all duration-300 cursor-pointer overflow-hidden flex flex-col justify-between before:absolute before:inset-x-0 before:top-0 before:h-1 before:bg-brand-600 before:opacity-0 group-hover:before:opacity-100 before:transition-opacity"
                     >
                       <div className="p-5">
                         {/* Card Top: Avatar and Badges */}
@@ -381,19 +387,19 @@ const Dashboard = () => {
                             {member.familyHead && (
                               <span
                                 className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200"
-                                title="Family Head"
+                                title={t('common.familyHead')}
                               >
                                 <Crown className="w-3 h-3 mr-1 text-amber-500 fill-amber-400" />
-                                Head
+                                {t('common.head')}
                               </span>
                             )}
                             {member.isApproved && (
                               <span
                                 className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-blue-50 text-blue-700 border border-blue-200"
-                                title="Verified Directory Member"
+                                title={t('directory.verifiedMember')}
                               >
                                 <CheckCircle2 className="w-3 h-3 mr-1 text-blue-600" />
-                                Verified
+                                {t('directory.verified')}
                               </span>
                             )}
                           </div>
@@ -437,7 +443,7 @@ const Dashboard = () => {
                       </div>
 
                       {/* Card Footer: Quick Action Buttons */}
-                      <div className="px-5 py-3 bg-gray-50/70 border-t border-gray-100 flex items-center justify-between">
+                      <div className="px-5 py-3 bg-gray-50 border-t border-gray-100 flex items-center justify-between">
                         <div className="flex items-center space-x-2">
                           {member.phoneNumber && (
                             <button
@@ -446,7 +452,7 @@ const Dashboard = () => {
                                 window.open(`tel:${member.phoneNumber}`, '_self');
                               }}
                               className="p-1.5 rounded-lg bg-white border border-gray-200 text-emerald-600 hover:bg-emerald-50 hover:border-emerald-200 transition-colors shadow-2xs"
-                              title="Call"
+                              title={t('common.call')}
                             >
                               <Phone className="w-3.5 h-3.5" />
                             </button>
@@ -458,7 +464,7 @@ const Dashboard = () => {
                                 window.open(`mailto:${member.email}`, '_self');
                               }}
                               className="p-1.5 rounded-lg bg-white border border-gray-200 text-blue-600 hover:bg-blue-50 hover:border-blue-200 transition-colors shadow-2xs"
-                              title="Email"
+                              title={t('common.email')}
                             >
                               <Mail className="w-3.5 h-3.5" />
                             </button>
@@ -466,7 +472,7 @@ const Dashboard = () => {
                         </div>
 
                         <span className="inline-flex items-center text-xs font-semibold text-primary-600 group-hover:translate-x-0.5 transition-transform">
-                          Details
+                          {t('directory.details')}
                           <ArrowRight className="w-3 h-3 ml-1" />
                         </span>
                       </div>
@@ -476,7 +482,7 @@ const Dashboard = () => {
               </div>
             ) : (
               /* LIST VIEW */
-              <div className="bg-white rounded-2xl border border-gray-200/80 shadow-xs overflow-hidden">
+              <div className="bg-white rounded-2xl border border-gray-200/70 shadow-soft overflow-hidden">
                 {sortedLetters.map((letter) => (
                   <div key={letter} className="border-b border-gray-100 last:border-b-0">
                     {/* Alphabet Section Header */}
@@ -485,7 +491,7 @@ const Dashboard = () => {
                         {letter}
                       </span>
                       <span className="text-[11px] text-gray-400 font-medium">
-                        {groupedMembers[letter].length} {groupedMembers[letter].length === 1 ? 'contact' : 'contacts'}
+                        {t(groupedMembers[letter].length === 1 ? 'common.contactCountOne' : 'common.contactCountMany', { count: groupedMembers[letter].length })}
                       </span>
                     </div>
 
@@ -516,7 +522,7 @@ const Dashboard = () => {
                                   {member.familyHead && (
                                     <span className="inline-flex items-center px-1.5 py-0.2 rounded text-[10px] font-medium bg-amber-50 text-amber-700 border border-amber-200">
                                       <Crown className="w-2.5 h-2.5 mr-0.5 text-amber-500 fill-amber-400" />
-                                      Head
+                                      {t('common.head')}
                                     </span>
                                   )}
                                 </div>
@@ -548,7 +554,7 @@ const Dashboard = () => {
                                     window.open(`tel:${member.phoneNumber}`, '_self');
                                   }}
                                   className="p-1.5 rounded-lg bg-gray-50 hover:bg-emerald-50 text-gray-500 hover:text-emerald-600 transition-colors"
-                                  title="Call"
+                                  title={t('common.call')}
                                 >
                                   <Phone className="w-3.5 h-3.5" />
                                 </button>
@@ -560,7 +566,7 @@ const Dashboard = () => {
                                     window.open(`mailto:${member.email}`, '_self');
                                   }}
                                   className="p-1.5 rounded-lg bg-gray-50 hover:bg-blue-50 text-gray-500 hover:text-blue-600 transition-colors"
-                                  title="Email"
+                                  title={t('common.email')}
                                 >
                                   <Mail className="w-3.5 h-3.5" />
                                 </button>
@@ -580,18 +586,18 @@ const Dashboard = () => {
                 <div className="w-16 h-16 bg-gray-100 text-gray-400 rounded-2xl flex items-center justify-center mx-auto mb-4">
                   <User className="w-8 h-8" />
                 </div>
-                <h3 className="text-base font-bold text-gray-900">No contacts found</h3>
+                <h3 className="text-base font-bold text-gray-900">{t('directory.emptyTitle')}</h3>
                 <p className="text-xs text-gray-500 max-w-sm mx-auto mt-1">
                   {searchTerm || selectedLetter !== 'ALL' || selectedCategory !== 'ALL'
-                    ? 'No directory contacts match your current filter criteria.'
-                    : 'The directory currently has no verified contacts.'}
+                    ? t('directory.emptyFiltered')
+                    : t('directory.emptyAll')}
                 </p>
                 {(searchTerm || selectedLetter !== 'ALL' || selectedCategory !== 'ALL') && (
                   <button
                     onClick={clearFilters}
                     className="mt-4 px-4 py-2 bg-primary-50 text-primary-600 rounded-xl text-xs font-semibold hover:bg-primary-100 transition-colors"
                   >
-                    Reset all filters
+                    {t('directory.resetFilters')}
                   </button>
                 )}
               </div>

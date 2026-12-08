@@ -19,13 +19,14 @@ import {
   ExternalLink,
   Building
 } from 'lucide-react';
+import { t, getLanguage } from '../i18n';
 
 const CATEGORY_LABELS = {
-  ashoka_garden: 'Ashoka Garden 🌳',
-  kolar: 'Kolar 🏞️',
-  mandideep: 'Mandideep 🏭',
-  pansheel_nagar: 'Pansheel Nagar 🏘️',
-  mangalvara: 'Mangalvara 🕌',
+  get ashoka_garden() { return `${t('areas.ashoka_garden')} 🌳`; },
+  get kolar() { return `${t('areas.kolar')} 🏞️`; },
+  get mandideep() { return `${t('areas.mandideep')} 🏭`; },
+  get pansheel_nagar() { return `${t('areas.pansheel_nagar')} 🏘️`; },
+  get mangalvara() { return `${t('areas.mangalvara')} 🕌`; },
 };
 
 const Details = () => {
@@ -60,7 +61,7 @@ const Details = () => {
     if (!dateString) return '';
     try {
       const date = new Date(dateString);
-      return date.toLocaleDateString('en-US', {
+      return date.toLocaleDateString(getLanguage() === 'hi' ? 'hi-IN' : 'en-US', {
         year: 'numeric',
         month: 'long',
         day: 'numeric'
@@ -84,7 +85,7 @@ const Details = () => {
           <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex justify-center items-center z-50">
             <div className="bg-white rounded-2xl p-6 shadow-2xl flex flex-col items-center">
               <div className="animate-spin rounded-full h-10 w-10 border-3 border-primary-600 border-t-transparent"></div>
-              <p className="mt-3 text-gray-700 font-medium text-sm">Loading contact profile...</p>
+              <p className="mt-3 text-gray-700 font-medium text-sm">{t('details.loading')}</p>
             </div>
           </div>
         )}
@@ -94,13 +95,13 @@ const Details = () => {
             {error && !loading && (
           <div className="max-w-2xl mx-auto px-4 pt-12">
             <div className="bg-red-50 border border-red-200 rounded-2xl p-6 text-center shadow-xs">
-              <h3 className="text-base font-bold text-red-900">Contact Not Found</h3>
+              <h3 className="text-base font-bold text-red-900">{t('details.notFound')}</h3>
               <p className="text-sm text-red-700 mt-1">{error.message || String(error)}</p>
               <button
                 onClick={() => navigate('/')}
                 className="mt-4 px-4 py-2 bg-red-600 text-white rounded-xl text-xs font-semibold hover:bg-red-700 transition-colors"
               >
-                Back to Directory
+                {t('details.back')}
               </button>
             </div>
           </div>
@@ -116,7 +117,7 @@ const Details = () => {
                   className="inline-flex items-center text-xs font-semibold text-gray-600 hover:text-primary-600 transition-colors"
                 >
                   <ArrowLeft className="h-4 w-4 mr-1.5" />
-                  Back to Directory
+                  {t('details.back')}
                 </button>
 
                 <div className="flex items-center space-x-2">
@@ -135,11 +136,11 @@ const Details = () => {
               <div className="relative rounded-3xl overflow-hidden shadow-sm border border-gray-200/80 bg-white">
                 {/* Banner Image or Gradient */}
                 <div 
-                  className="h-44 sm:h-56 md:h-64 w-full bg-cover bg-center relative"
+                  className="h-44 sm:h-56 md:h-64 w-full bg-cover bg-center relative bg-brand-900"
                   style={{
                     backgroundImage: user.banner 
                       ? `url('${ikUrl(user.banner, { w: 1600 })}')`
-                      : 'linear-gradient(135deg, #3b82f6 0%, #6366f1 50%, #8b5cf6 100%)',
+                      : 'none',
                   }}
                 >
                   <div className="absolute inset-0 bg-black/20 backdrop-blur-[1px]"></div>
@@ -160,7 +161,7 @@ const Details = () => {
                       {member.familyHead && (
                         <div 
                           className="absolute -top-1 -right-1 bg-amber-500 text-white p-2 rounded-full shadow-lg ring-2 ring-white"
-                          title="Family Head"
+                          title={t('common.familyHead')}
                         >
                           <Crown className="w-4 h-4 fill-white" />
                         </div>
@@ -175,7 +176,7 @@ const Details = () => {
                           className="inline-flex items-center px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm hover:shadow-md transition-all"
                         >
                           <Phone className="w-3.5 h-3.5 mr-1.5" />
-                          Call Now
+                          {t('details.callNow')}
                         </button>
                       )}
                       {member.email && (
@@ -184,7 +185,7 @@ const Details = () => {
                           className="inline-flex items-center px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm hover:shadow-md transition-all"
                         >
                           <Mail className="w-3.5 h-3.5 mr-1.5" />
-                          Send Email
+                          {t('details.sendEmail')}
                         </button>
                       )}
                     </div>
@@ -199,13 +200,13 @@ const Details = () => {
                       {member.isApproved && (
                         <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
                           <CheckCircle2 className="w-3.5 h-3.5 mr-1 text-blue-600" />
-                          Verified Member
+                          {t('details.verifiedMember')}
                         </span>
                       )}
                       {member.familyHead && (
                         <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
                           <Crown className="w-3.5 h-3.5 mr-1 text-amber-500 fill-amber-400" />
-                          Head of Family
+                          {t('details.headOfFamily')}
                         </span>
                       )}
                     </div>
@@ -229,14 +230,14 @@ const Details = () => {
                         <Phone className="w-5 h-5" />
                       </div>
                       <div>
-                        <p className="text-xs font-medium text-gray-400">Phone Number</p>
+                        <p className="text-xs font-medium text-gray-400">{t('common.phoneNumber')}</p>
                         <p className="text-sm font-semibold text-gray-900 mt-0.5">{member.phoneNumber}</p>
                       </div>
                     </div>
                     <button
                       onClick={() => copyToClipboard(member.phoneNumber, 'phone')}
                       className="p-2 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
-                      title="Copy phone number"
+                      title={t('details.copyPhone')}
                     >
                       {copiedField === 'phone' ? (
                         <Check className="w-4 h-4 text-emerald-600" />
@@ -255,14 +256,14 @@ const Details = () => {
                         <Mail className="w-5 h-5" />
                       </div>
                       <div>
-                        <p className="text-xs font-medium text-gray-400">Email Address</p>
+                        <p className="text-xs font-medium text-gray-400">{t('common.emailAddress')}</p>
                         <p className="text-sm font-semibold text-gray-900 mt-0.5 truncate max-w-[200px] sm:max-w-xs">{member.email}</p>
                       </div>
                     </div>
                     <button
                       onClick={() => copyToClipboard(member.email, 'email')}
                       className="p-2 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
-                      title="Copy email address"
+                      title={t('details.copyEmail')}
                     >
                       {copiedField === 'email' ? (
                         <Check className="w-4 h-4 text-emerald-600" />
@@ -281,14 +282,14 @@ const Details = () => {
                         <MapPin className="w-5 h-5" />
                       </div>
                       <div>
-                        <p className="text-xs font-medium text-gray-400">Address / Location</p>
+                        <p className="text-xs font-medium text-gray-400">{t('details.address')}</p>
                         <p className="text-sm font-semibold text-gray-900 mt-0.5 capitalize">{member.address}</p>
                       </div>
                     </div>
                     <button
                       onClick={() => copyToClipboard(member.address, 'address')}
                       className="p-2 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
-                      title="Copy address"
+                      title={t('details.copyAddress')}
                     >
                       {copiedField === 'address' ? (
                         <Check className="w-4 h-4 text-emerald-600" />
@@ -303,11 +304,11 @@ const Details = () => {
                 {member.dob && (
                   <div className="bg-white rounded-2xl p-5 border border-gray-200/80 shadow-xs flex items-center justify-between">
                     <div className="flex items-center space-x-3.5">
-                      <div className="w-11 h-11 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center flex-shrink-0">
+                      <div className="w-11 h-11 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center flex-shrink-0">
                         <Calendar className="w-5 h-5" />
                       </div>
                       <div>
-                        <p className="text-xs font-medium text-gray-400">Date of Birth</p>
+                        <p className="text-xs font-medium text-gray-400">{t('common.dateOfBirth')}</p>
                         <p className="text-sm font-semibold text-gray-900 mt-0.5">{formatDateOfBirth(member.dob)}</p>
                       </div>
                     </div>
@@ -321,10 +322,10 @@ const Details = () => {
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center space-x-2">
                       <Users className="w-5 h-5 text-primary-600" />
-                      <h2 className="text-lg font-bold text-gray-900">Family Members</h2>
+                      <h2 className="text-lg font-bold text-gray-900">{t('common.familyMembers')}</h2>
                     </div>
                     <span className="text-xs font-medium text-gray-500">
-                      {familyMembers.length} {familyMembers.length === 1 ? 'member' : 'members'}
+                      {t(familyMembers.length === 1 ? 'common.memberCountOne' : 'common.memberCountMany', { count: familyMembers.length })}
                     </span>
                   </div>
 

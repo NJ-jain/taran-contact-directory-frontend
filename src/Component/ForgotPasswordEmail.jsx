@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { forgotPasswordThunk, clearForgotPasswordState } from '../features/auth/authSlice';
 import { Mail, ArrowLeft, ArrowRight } from 'lucide-react';
+import { t } from '../i18n';
 
 const ForgotPasswordEmail = () => {
     const navigate = useNavigate();
@@ -63,7 +64,7 @@ const ForgotPasswordEmail = () => {
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-primary-50 via-white to-primary-100 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+        <div className="auth-bg flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
             <div className="max-w-md w-full space-y-8">
                 {/* Header */}
                 <div className="text-center">
@@ -71,19 +72,19 @@ const ForgotPasswordEmail = () => {
                         <Mail className="h-8 w-8 text-white" />
                     </div>
                     <h2 className="mt-6 text-3xl font-bold text-gray-900">
-                        Forgot Password
+                        {t('forgotPassword.title')}
                     </h2>
                     <p className="mt-2 text-sm text-gray-600">
-                        Enter your email to receive a reset code
+                        {t('forgotPassword.subtitle')}
                     </p>
                 </div>
 
                 {/* Form */}
-                <div className="bg-white rounded-xl shadow-soft border border-gray-100 p-8">
+                <div className="bg-white/85 backdrop-blur-xl rounded-3xl shadow-lift border border-white p-6 sm:p-8 animate-slide-up">
                     <form className="space-y-6" onSubmit={handleEmailSubmit}>
                         <div>
                             <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
-                                Email address
+                                {t('common.emailAddress')}
                             </label>
                             <div className="relative">
                                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -97,8 +98,8 @@ const ForgotPasswordEmail = () => {
                                     required
                                     value={email}
                                     onChange={(e) => setEmail(e.target.value)}
-                                    className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-200"
-                                    placeholder="Enter your email"
+                                    className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-xl leading-5 bg-gray-50/70 placeholder-gray-400 focus:outline-none focus:bg-white focus:ring-4 focus:ring-brand-100 focus:border-brand-400 transition-all duration-200"
+                                    placeholder={t('common.enterEmail')}
                                 />
                             </div>
                         </div>
@@ -123,20 +124,20 @@ const ForgotPasswordEmail = () => {
                         <button
                             type="submit"
                             disabled={loading || !canResend}
-                            className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-lg text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-medium hover:shadow-lg"
+                            className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-semibold rounded-xl text-white bg-brand-700 hover:bg-brand-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 hover:-translate-y-0.5"
                         >
                             {loading ? (
                                 <div className="flex items-center">
                                     <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                                    Sending OTP...
+                                    {t('forgotPassword.sending')}
                                 </div>
                             ) : !canResend ? (
                                 <div className="flex items-center">
-                                    Wait {Math.floor(resendTimer / 60)}:{(resendTimer % 60).toString().padStart(2, '0')}
+                                    {t('forgotPassword.wait')} {Math.floor(resendTimer / 60)}:{(resendTimer % 60).toString().padStart(2, '0')}
                                 </div>
                             ) : (
                                 <div className="flex items-center">
-                                    Send Reset Code
+                                    {t('forgotPassword.send')}
                                     <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform duration-200" />
                                 </div>
                             )}
@@ -150,7 +151,7 @@ const ForgotPasswordEmail = () => {
                             className="flex items-center justify-center mx-auto text-sm text-gray-600 hover:text-gray-900 transition-colors duration-200"
                         >
                             <ArrowLeft className="h-4 w-4 mr-1" />
-                            Back to Login
+                            {t('forgotPassword.backToLogin')}
                         </button>
                     </div>
                 </div>

@@ -8,11 +8,12 @@ import {
   CheckCircle2, 
   Lock
 } from 'lucide-react';
+import { t } from '../i18n';
 
 const PhoneAuthGate = ({ 
   onSuccess, 
-  title = "Community Directory Access", 
-  subtitle = "Access is restricted to verified community members" 
+  title = t('phoneGate.title'), 
+  subtitle = t('phoneGate.subtitle') 
 }) => {
   const dispatch = useDispatch();
   const { loading, error } = useSelector((state) => state.auth);
@@ -38,7 +39,7 @@ const PhoneAuthGate = ({
 
     const cleanNumber = phoneNumber.trim();
     if (cleanNumber.length !== 10) {
-      setLocalError('Please enter a valid 10-digit mobile number.');
+      setLocalError(t('phoneGate.invalidNumber'));
       return;
     }
 
@@ -47,7 +48,7 @@ const PhoneAuthGate = ({
     if (phoneLoginThunk.fulfilled.match(result)) {
       const payload = result.payload;
       const member = payload.member;
-      const name = member ? `${member.firstName} ${member.lastName}`.trim() : 'Member';
+      const name = member ? `${member.firstName} ${member.lastName}`.trim() : t('common.member');
       setVerifiedMemberName(name);
       setStep('success');
 
@@ -58,7 +59,7 @@ const PhoneAuthGate = ({
         }
       }, 900);
     } else {
-      const errMsg = result.payload?.message || 'Phone number not found or inactive. Please try again.';
+      const errMsg = result.payload?.message || t('phoneGate.notFound');
       setLocalError(errMsg);
     }
   };
@@ -70,14 +71,12 @@ const PhoneAuthGate = ({
       <div className="bg-white/95 backdrop-blur-xl rounded-3xl shadow-soft border border-gray-100/80 overflow-hidden transition-all duration-300">
         
         {/* Top Header Badge */}
-        <div className="bg-gradient-to-r from-primary-600 via-primary-500 to-indigo-600 px-6 py-8 text-white text-center relative overflow-hidden">
-          <div className="absolute -top-10 -right-10 w-36 h-36 bg-white/10 rounded-full blur-xl pointer-events-none" />
-          <div className="absolute -bottom-10 -left-10 w-36 h-36 bg-indigo-500/20 rounded-full blur-xl pointer-events-none" />
+        <div className="bg-brand-900 px-6 py-8 text-white text-center relative overflow-hidden">
 
           <div className="relative z-10 flex flex-col items-center">
             <div className="w-14 h-14 bg-white/20 backdrop-blur-md rounded-2xl flex items-center justify-center shadow-inner mb-3 border border-white/30">
               {step === 'success' ? (
-                <CheckCircle2 className="w-8 h-8 text-white animate-bounce" />
+                <CheckCircle2 className="w-8 h-8 text-white" />
               ) : (
                 <Lock className="w-8 h-8 text-white" />
               )}
@@ -85,7 +84,7 @@ const PhoneAuthGate = ({
 
             <div className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-xs font-semibold tracking-wide uppercase mb-2 border border-white/20">
               <ShieldCheck className="w-3.5 h-3.5 text-white" />
-              <span>Verified Community Directory</span>
+              <span>{t('phoneGate.badge')}</span>
             </div>
 
             <h2 className="text-2xl font-bold tracking-tight text-white">
@@ -105,7 +104,7 @@ const PhoneAuthGate = ({
             <form onSubmit={handlePhoneLogin} className="space-y-6">
               <div>
                 <label className="block text-sm font-semibold text-gray-800 mb-2">
-                  Enter Your Registered Phone Number
+                  {t('phoneGate.label')}
                 </label>
                 <div className="relative flex items-center rounded-2xl border-2 border-gray-200 focus-within:border-primary-500 focus-within:ring-4 focus-within:ring-primary-100 transition-all bg-white overflow-hidden shadow-xs">
                   {/* Country Prefix */}
@@ -139,7 +138,7 @@ const PhoneAuthGate = ({
 
                 <p className="mt-2 text-xs text-gray-500 flex items-center space-x-1">
                   <span>ℹ️</span>
-                  <span>Enter the 10-digit mobile number registered in the community directory.</span>
+                  <span>{t('phoneGate.help')}</span>
                 </p>
               </div>
 
@@ -148,11 +147,11 @@ const PhoneAuthGate = ({
                 <div className="rounded-2xl bg-red-50 border border-red-200/80 p-4 text-sm text-red-700 flex items-start space-x-3 animate-shake">
                   <AlertCircle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />
                   <div className="flex-1">
-                    <p className="font-semibold text-red-800">Access Restricted</p>
+                    <p className="font-semibold text-red-800">{t('phoneGate.restricted')}</p>
                     <p className="text-xs text-red-700 mt-0.5 leading-relaxed">{displayError}</p>
                     {displayError.toLowerCase().includes('not registered') && (
                       <p className="text-[11px] text-red-600 mt-2 font-medium bg-red-100/60 p-2 rounded-lg border border-red-200">
-                        Need access? Please contact the directory coordinator or community admin to add your number to the approved members list.
+                        {t('phoneGate.needAccess')}
                       </p>
                     )}
                   </div>
@@ -163,16 +162,16 @@ const PhoneAuthGate = ({
               <button
                 type="submit"
                 disabled={loading || phoneNumber.length !== 10}
-                className="w-full inline-flex items-center justify-center px-6 py-4 rounded-2xl text-base font-semibold text-white bg-gradient-to-r from-primary-600 to-indigo-600 hover:from-primary-700 hover:to-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg transition-all duration-200 group active:scale-[0.99]"
+                className="w-full inline-flex items-center justify-center px-6 py-4 rounded-2xl text-base font-semibold text-white bg-brand-700 hover:bg-brand-800 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg transition-all duration-200 group active:scale-[0.99]"
               >
                 {loading ? (
                   <div className="flex items-center space-x-2">
                     <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    <span>Verifying in directory...</span>
+                    <span>{t('phoneGate.verifying')}</span>
                   </div>
                 ) : (
                   <div className="flex items-center space-x-2">
-                    <span>Access Directory</span>
+                    <span>{t('phoneGate.submit')}</span>
                     <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                   </div>
                 )}
@@ -180,7 +179,7 @@ const PhoneAuthGate = ({
 
               <div className="pt-2 text-center">
                 <p className="text-xs text-gray-400">
-                  Secured with encrypted authentication • No public access
+                  {t('phoneGate.secured')}
                 </p>
               </div>
             </form>
@@ -190,14 +189,14 @@ const PhoneAuthGate = ({
           {step === 'success' && (
             <div className="py-6 text-center space-y-4 animate-fade-in">
               <div className="w-16 h-16 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shadow-soft">
-                <CheckCircle2 className="w-10 h-10 animate-bounce" />
+                <CheckCircle2 className="w-10 h-10" />
               </div>
               <div>
                 <h3 className="text-xl font-bold text-gray-900">
-                  Welcome back{verifiedMemberName ? `, ${verifiedMemberName}` : ''}!
+                  {t('phoneGate.welcome')}{verifiedMemberName ? `, ${verifiedMemberName}` : ''}!
                 </h3>
                 <p className="text-sm text-gray-500 mt-1">
-                  Identity verified successfully. Loading community contacts...
+                  {t('phoneGate.verified')}
                 </p>
               </div>
               <div className="w-8 h-8 mx-auto border-3 border-primary-200 border-t-primary-600 rounded-full animate-spin mt-4" />

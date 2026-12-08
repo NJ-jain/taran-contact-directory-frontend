@@ -4,6 +4,7 @@ import { searchMembersThunk } from '../features/member/memberSlice';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Search } from 'lucide-react';
 import Avatar from './Avatar';
+import { t } from '../i18n';
 
 const SearchResults = () => {
     const [searchQuery, setSearchQuery] = useState('');
@@ -53,7 +54,7 @@ const SearchResults = () => {
                 </div>
                 <input
                     type="text"
-                    placeholder="Search contacts..."
+                    placeholder={t('search.placeholder')}
                     className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-200 text-sm"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
@@ -65,7 +66,7 @@ const SearchResults = () => {
                 <div className="absolute top-full mt-1 w-full bg-white rounded-lg shadow-medium border border-gray-200 z-50 animate-fade-in">
                     <div className="py-2">
                         <div className="px-3 py-2 text-xs font-medium text-gray-500 uppercase tracking-wide">
-                            Search Results
+                            {t('search.results')}
                         </div>
                         <ul className="max-h-64 overflow-y-auto">
                             {members.filter(m => m.isApproved).slice(0, 8).map((data) => (
@@ -105,7 +106,7 @@ const SearchResults = () => {
                                         setIsInputFocused(false);
                                     }}
                                 >
-                                    View all {members.length} results
+                                    {t('search.viewAll', { count: members.length })}
                                 </button>
                             </div>
                         )}

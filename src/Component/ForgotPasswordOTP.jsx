@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { forgotPasswordThunk, resetPasswordThunk, clearForgotPasswordState, clearResetPasswordState } from '../features/auth/authSlice';
 import { Lock, ArrowLeft, ArrowRight, Eye, EyeOff } from 'lucide-react';
+import { t } from '../i18n';
 
 const ForgotPasswordOTP = () => {
     const navigate = useNavigate();
@@ -104,17 +105,17 @@ const ForgotPasswordOTP = () => {
     // If no email, show loading or redirect
     if (!email) {
         return (
-            <div className="min-h-screen bg-gradient-to-br from-primary-50 via-white to-primary-100 flex items-center justify-center">
+            <div className="auth-bg flex items-center justify-center">
                 <div className="text-center">
                     <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600 mx-auto"></div>
-                    <p className="mt-2 text-gray-600">Loading...</p>
+                    <p className="mt-2 text-gray-600">{t('common.loading')}</p>
                 </div>
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-primary-50 via-white to-primary-100 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+        <div className="auth-bg flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
             <div className="max-w-md w-full space-y-8">
                 {/* Header */}
                 <div className="text-center">
@@ -122,27 +123,27 @@ const ForgotPasswordOTP = () => {
                         <Lock className="h-8 w-8 text-white" />
                     </div>
                     <h2 className="mt-6 text-3xl font-bold text-gray-900">
-                        Reset Password
+                        {t('resetPassword.title')}
                     </h2>
                     <p className="mt-2 text-sm text-gray-600">
-                        Enter the OTP sent to your email and your new password
+                        {t('resetPassword.subtitle')}
                     </p>
                 </div>
 
                 {/* Form */}
-                <div className="bg-white rounded-xl shadow-soft border border-gray-100 p-8">
+                <div className="bg-white/85 backdrop-blur-xl rounded-3xl shadow-lift border border-white p-6 sm:p-8 animate-slide-up">
                     <form className="space-y-6" onSubmit={handleResetPassword}>
                         {/* Email Display */}
                         <div className="bg-gray-50 rounded-lg p-4">
                             <p className="text-sm text-gray-600">
-                                OTP sent to: <span className="font-medium text-gray-900">{email}</span>
+                                {t('resetPassword.sentTo')} <span className="font-medium text-gray-900">{email}</span>
                             </p>
                         </div>
 
                         {/* OTP Input */}
                         <div>
                             <label htmlFor="otp" className="block text-sm font-medium text-gray-700 mb-2">
-                                Enter OTP
+                                {t('resetPassword.otpLabel')}
                             </label>
                             <input
                                 id="otp"
@@ -151,7 +152,7 @@ const ForgotPasswordOTP = () => {
                                 required
                                 value={otp}
                                 onChange={(e) => setOtp(e.target.value)}
-                                className="block w-full px-3 py-3 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-200 text-center text-lg font-mono"
+                                className="block w-full px-3 py-3 border border-gray-300 rounded-xl leading-5 bg-gray-50/70 placeholder-gray-400 focus:outline-none focus:bg-white focus:ring-4 focus:ring-brand-100 focus:border-brand-400 transition-all duration-200 text-center text-lg font-mono"
                                 placeholder="000000"
                                 maxLength="6"
                             />
@@ -161,7 +162,7 @@ const ForgotPasswordOTP = () => {
                         {/* New Password */}
                         <div>
                             <label htmlFor="newPassword" className="block text-sm font-medium text-gray-700 mb-2">
-                                New Password
+                                {t('resetPassword.newPassword')}
                             </label>
                             <div className="relative">
                                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -174,8 +175,8 @@ const ForgotPasswordOTP = () => {
                                     required
                                     value={newPassword}
                                     onChange={(e) => setNewPassword(e.target.value)}
-                                    className="block w-full pl-10 pr-10 py-3 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-200"
-                                    placeholder="Enter new password"
+                                    className="block w-full pl-10 pr-10 py-3 border border-gray-300 rounded-xl leading-5 bg-gray-50/70 placeholder-gray-400 focus:outline-none focus:bg-white focus:ring-4 focus:ring-brand-100 focus:border-brand-400 transition-all duration-200"
+                                    placeholder={t('resetPassword.newPasswordPlaceholder')}
                                 />
                                 <button
                                     type="button"
@@ -190,7 +191,7 @@ const ForgotPasswordOTP = () => {
                         {/* Confirm Password */}
                         <div>
                             <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 mb-2">
-                                Confirm New Password
+                                {t('resetPassword.confirmPassword')}
                             </label>
                             <div className="relative">
                                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -203,8 +204,8 @@ const ForgotPasswordOTP = () => {
                                     required
                                     value={confirmPassword}
                                     onChange={(e) => setConfirmPassword(e.target.value)}
-                                    className="block w-full pl-10 pr-10 py-3 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-200"
-                                    placeholder="Confirm new password"
+                                    className="block w-full pl-10 pr-10 py-3 border border-gray-300 rounded-xl leading-5 bg-gray-50/70 placeholder-gray-400 focus:outline-none focus:bg-white focus:ring-4 focus:ring-brand-100 focus:border-brand-400 transition-all duration-200"
+                                    placeholder={t('resetPassword.confirmPasswordPlaceholder')}
                                 />
                                 <button
                                     type="button"
@@ -219,7 +220,7 @@ const ForgotPasswordOTP = () => {
                         {/* Password Mismatch Error */}
                         {newPassword && confirmPassword && newPassword !== confirmPassword && (
                             <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-                                <p className="text-sm text-red-700">Passwords do not match</p>
+                                <p className="text-sm text-red-700">{t('resetPassword.mismatch')}</p>
                             </div>
                         )}
 
@@ -249,7 +250,7 @@ const ForgotPasswordOTP = () => {
                                         </svg>
                                     </div>
                                     <div className="ml-3">
-                                        <p className="text-sm text-green-700">Password reset successfully! Redirecting to login...</p>
+                                        <p className="text-sm text-green-700">{t('resetPassword.success')}</p>
                                     </div>
                                 </div>
                             </div>
@@ -259,16 +260,16 @@ const ForgotPasswordOTP = () => {
                         <button
                             type="submit"
                             disabled={loading || newPassword !== confirmPassword || !newPassword || !confirmPassword}
-                            className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-lg text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-medium hover:shadow-lg"
+                            className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-semibold rounded-xl text-white bg-brand-700 hover:bg-brand-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 hover:-translate-y-0.5"
                         >
                             {loading ? (
                                 <div className="flex items-center">
                                     <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                                    Resetting Password...
+                                    {t('resetPassword.submitting')}
                                 </div>
                             ) : (
                                 <div className="flex items-center">
-                                    Reset Password
+                                    {t('resetPassword.title')}
                                     <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform duration-200" />
                                 </div>
                             )}
@@ -283,11 +284,11 @@ const ForgotPasswordOTP = () => {
                                     disabled={loading}
                                     className="text-sm text-primary-600 hover:text-primary-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
                                 >
-                                    Didn't receive the code? Resend
+                                    {t('resetPassword.resend')}
                                 </button>
                             ) : (
                                 <div className="text-sm text-gray-500">
-                                    Resend available in {Math.floor(resendTimer / 60)}:{(resendTimer % 60).toString().padStart(2, '0')}
+                                    {t('resetPassword.resendIn', { time: `${Math.floor(resendTimer / 60)}:${(resendTimer % 60).toString().padStart(2, '0')}` })}
                                 </div>
                             )}
                         </div>
@@ -300,7 +301,7 @@ const ForgotPasswordOTP = () => {
                             className="flex items-center justify-center mx-auto text-sm text-gray-600 hover:text-gray-900 transition-colors duration-200"
                         >
                             <ArrowLeft className="h-4 w-4 mr-1" />
-                            Back to Email
+                            {t('resetPassword.backToEmail')}
                         </button>
                     </div>
                 </div>

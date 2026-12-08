@@ -20,10 +20,12 @@ adminAxios.interceptors.request.use((config) => {
 adminAxios.interceptors.response.use(
     (response) => response,
     (error) => {
-        if (error.response && error.response.status === 401) {
+        // Expired token (401) or no longer an admin (403): end the admin session
+        const status = error.response?.status;
+        if (status === 401 || status === 403) {
             localStorage.removeItem('adminAuthorization');
-            if (window.location.pathname.startsWith('/admin') && !window.location.pathname.includes('/login')) {
-                window.location.href = '/admin/login';
+            if (window.location.pathname.startsWith('/admin')) {
+                window.location.href = '/login';
             }
         }
         return Promise.reject(error);
@@ -56,3 +58,13 @@ export const approveMember = async (memberId) => {
         throw error.response?.data || { message: error.message || 'Failed to update approval status' };
     }
 }; 
+
+// ---- Role management ----
+const unwrap = (fallback) => (error) => {
+    throw error.response?.data || { message: error.message || fallback };
+};
+
+export const getCurrentAdmin = () => adminAxios.get('/me').then((r) => r.data).catch(unwrap('Failed to load admin'));
+export const listAdmins = () => adminAxios.get('/admins').then((r) => r.data).catch(unwrap('Failed to load admins'));
+export const addAdmin = (data) => adminAxios.post('/admins', data).then((r) => r.data).catch(unwrap('Failed to add admin'));
+export const removeAdmin = (adminId) => adminAxios.delete(`/admins/${adminId}`).then((r) => r.data).catch(unwrap('Failed to remove admin'));

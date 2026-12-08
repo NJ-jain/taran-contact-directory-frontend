@@ -24,6 +24,7 @@ import { getAllUsersThunk, approveMemberThunk } from '../features/admin/adminSli
 import Avatar from './Avatar';
 import { ikUrl } from '../utils/imageUtils';
 import { categoryLabel, fullName, formatDate, timeAgo, summarizeUser } from './admin-ui/adminData';
+import { t } from '../i18n';
 
 const ageFrom = (dob) => {
     if (!dob) return null;
@@ -41,7 +42,7 @@ const CopyButton = ({ value }) => {
     return (
         <button
             type="button"
-            title="Copy"
+            title={t('common.copy')}
             onClick={(e) => {
                 e.stopPropagation();
                 navigator.clipboard?.writeText(value).then(() => {
@@ -61,7 +62,7 @@ const InfoRow = ({ icon: Icon, label, children }) => (
         <Icon className="h-4 w-4 mt-0.5 shrink-0 text-gray-400" />
         <div className="min-w-0 flex-1">
             <p className="text-[11px] uppercase tracking-wide text-gray-400">{label}</p>
-            <div className="text-sm text-gray-900 break-words">{children || <span className="text-gray-400">Not provided</span>}</div>
+            <div className="text-sm text-gray-900 break-words">{children || <span className="text-gray-400">{t('common.notProvided')}</span>}</div>
         </div>
     </div>
 );
@@ -70,8 +71,8 @@ const MemberCard = ({ member, busy, onToggle }) => {
     const age = ageFrom(member.dob);
     return (
         <article
-            className={`rounded-xl bg-white shadow-sm ring-1 transition ${
-                member.isApproved ? 'ring-gray-200' : 'ring-amber-300'
+            className={`rounded-2xl bg-white shadow-soft ring-1 transition ${
+                member.isApproved ? 'ring-gray-200/80' : 'ring-amber-300 shadow-[0_0_0_4px_rgba(251,191,36,0.12)]'
             }`}
         >
             <div className="flex items-start gap-4 p-5">
@@ -81,28 +82,28 @@ const MemberCard = ({ member, busy, onToggle }) => {
                         <h3 className="text-lg font-semibold text-gray-900">{fullName(member)}</h3>
                         {member.familyHead && (
                             <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-600/20">
-                                <Crown className="h-3 w-3" /> Family head
+                                <Crown className="h-3 w-3" /> {t('common.familyHead')}
                             </span>
                         )}
                         {member.isApproved ? (
                             <span className="inline-flex items-center gap-1 rounded-full bg-green-50 px-2 py-0.5 text-xs font-medium text-green-700 ring-1 ring-inset ring-green-600/20">
-                                <CheckCircle className="h-3 w-3" /> Approved · public
+                                <CheckCircle className="h-3 w-3" /> {t('admin.member.approvedPublic')}
                             </span>
                         ) : (
                             <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700 ring-1 ring-inset ring-amber-600/20">
-                                <Clock className="h-3 w-3" /> Pending · hidden
+                                <Clock className="h-3 w-3" /> {t('admin.member.pendingHidden')}
                             </span>
                         )}
                     </div>
                     <p className="mt-0.5 text-xs text-gray-500">
-                        Added {formatDate(member.createdAt)}
-                        {member.updatedAt && member.updatedAt !== member.createdAt && <> · edited {timeAgo(member.updatedAt)}</>}
+                        {t('admin.member.added')} {formatDate(member.createdAt)}
+                        {member.updatedAt && member.updatedAt !== member.createdAt && <> {t('admin.member.edited')} {timeAgo(member.updatedAt)}</>}
                     </p>
                 </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 px-5">
-                <InfoRow icon={Phone} label="Phone">
+                <InfoRow icon={Phone} label={t('common.phone')}>
                     {member.phoneNumber && (
                         <span className="inline-flex items-center gap-1">
                             <a href={`tel:${member.phoneNumber}`} className="text-blue-600 hover:underline">{member.phoneNumber}</a>
@@ -110,7 +111,7 @@ const MemberCard = ({ member, busy, onToggle }) => {
                         </span>
                     )}
                 </InfoRow>
-                <InfoRow icon={Mail} label="Email">
+                <InfoRow icon={Mail} label={t('common.email')}>
                     {member.email && (
                         <span className="inline-flex items-center gap-1">
                             <a href={`mailto:${member.email}`} className="text-blue-600 hover:underline break-all">{member.email}</a>
@@ -118,40 +119,40 @@ const MemberCard = ({ member, busy, onToggle }) => {
                         </span>
                     )}
                 </InfoRow>
-                <InfoRow icon={Cake} label="Date of birth">
+                <InfoRow icon={Cake} label={t('common.dateOfBirth')}>
                     {member.dob && (
                         <>
                             {formatDate(member.dob)}
-                            {age !== null && <span className="text-gray-500"> · {age} yrs</span>}
+                            {age !== null && <span className="text-gray-500"> · {age} {t('admin.member.years')}</span>}
                         </>
                     )}
                 </InfoRow>
-                <InfoRow icon={MapPin} label="Address">{member.address}</InfoRow>
+                <InfoRow icon={MapPin} label={t('common.address')}>{member.address}</InfoRow>
             </div>
 
             <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-gray-100 px-5 py-3">
                 {member.isApproved ? (
                     <button
                         onClick={() => {
-                            if (window.confirm(`Remove ${fullName(member)} from the public directory?`)) onToggle(member._id);
+                            if (window.confirm(t('admin.member.confirmReject', { name: fullName(member) }))) onToggle(member._id);
                         }}
                         disabled={busy}
-                        className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-red-700 ring-1 ring-red-200 hover:bg-red-50 disabled:opacity-60"
+                        className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium text-red-600 ring-1 ring-red-200 transition hover:bg-red-50 disabled:opacity-60"
                     >
-                        <XCircle className="h-4 w-4" /> {busy ? 'Updating…' : 'Revoke approval'}
+                        <XCircle className="h-4 w-4" /> {busy ? 'Updating…' : t('admin.member.reject')}
                     </button>
                 ) : (
                     <button
                         onClick={() => onToggle(member._id)}
                         disabled={busy}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-green-600 px-3 py-2 text-sm font-medium text-white shadow-sm hover:bg-green-700 disabled:opacity-60"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-sm font-semibold text-white shadow-[0_8px_20px_-8px_rgba(5,150,105,0.6)] transition hover:bg-emerald-700 disabled:opacity-60"
                     >
-                        <CheckCircle className="h-4 w-4" /> {busy ? 'Approving…' : 'Approve'}
+                        <CheckCircle className="h-4 w-4" /> {busy ? 'Approving…' : t('admin.member.approve')}
                     </button>
                 )}
                 {member.phoneNumber && (
-                    <a href={`tel:${member.phoneNumber}`} className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-gray-700 ring-1 ring-gray-300 hover:bg-gray-50">
-                        <Phone className="h-4 w-4" /> Call
+                    <a href={`tel:${member.phoneNumber}`} className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium text-gray-700 ring-1 ring-gray-200 transition hover:bg-gray-50">
+                        <Phone className="h-4 w-4" /> {t('common.call')}
                     </a>
                 )}
                 {member.phoneNumber && (
@@ -159,14 +160,14 @@ const MemberCard = ({ member, busy, onToggle }) => {
                         href={`https://wa.me/${member.phoneNumber.replace(/\D/g, '').replace(/^(\d{10})$/, '91$1')}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-gray-700 ring-1 ring-gray-300 hover:bg-gray-50"
+                        className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium text-gray-700 ring-1 ring-gray-200 transition hover:bg-gray-50"
                     >
-                        WhatsApp
+                        {t('common.whatsapp')}
                     </a>
                 )}
                 {member.email && (
-                    <a href={`mailto:${member.email}`} className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-gray-700 ring-1 ring-gray-300 hover:bg-gray-50">
-                        <Mail className="h-4 w-4" /> Email
+                    <a href={`mailto:${member.email}`} className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium text-gray-700 ring-1 ring-gray-200 transition hover:bg-gray-50">
+                        <Mail className="h-4 w-4" /> {t('common.email')}
                     </a>
                 )}
                 {member.isApproved && (
@@ -176,7 +177,7 @@ const MemberCard = ({ member, busy, onToggle }) => {
                         rel="noreferrer"
                         className="ml-auto inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-blue-700 hover:bg-blue-50"
                     >
-                        Public profile <ExternalLink className="h-3.5 w-3.5" />
+                        {t('admin.member.publicProfile')} <ExternalLink className="h-3.5 w-3.5" />
                     </a>
                 )}
             </div>
@@ -217,7 +218,7 @@ const AdminUserDetail = () => {
     const approveAll = () => {
         const pending = (account?.members || []).filter((m) => !m.isApproved && !approvingIds.includes(m._id));
         if (!pending.length) return;
-        if (!window.confirm(`Approve all ${pending.length} pending member${pending.length > 1 ? 's' : ''} of ${account.email}?`)) return;
+        if (!window.confirm(t('admin.member.confirmApproveAll', { count: pending.length, email: account.email }))) return;
         pending.forEach((m) => dispatch(approveMemberThunk(m._id)));
     };
 
@@ -232,9 +233,9 @@ const AdminUserDetail = () => {
     if (!account) {
         return (
             <div className="text-center py-16">
-                <h3 className="text-lg font-medium text-gray-900">Account not found</h3>
-                <p className="text-sm text-gray-500 mt-1">{error?.message || 'It may have been deleted.'}</p>
-                <button onClick={() => navigate('/admin')} className="mt-4 text-blue-600 hover:underline text-sm">Back to dashboard</button>
+                <h3 className="text-lg font-medium text-gray-900">{t('admin.member.notFound')}</h3>
+                <p className="text-sm text-gray-500 mt-1">{error?.message || t('admin.member.notFoundHint')}</p>
+                <button onClick={() => navigate('/admin')} className="mt-4 text-blue-600 hover:underline text-sm">{t('admin.member.backToDashboard')}</button>
             </div>
         );
     }
@@ -247,16 +248,16 @@ const AdminUserDetail = () => {
         <div className="space-y-6">
             {/* Top navigation */}
             <div className="flex items-center justify-between gap-2">
-                <button onClick={() => navigate(-1)} className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-600 hover:text-gray-900">
-                    <ArrowLeft className="h-4 w-4" /> Back
+                <button onClick={() => navigate('/admin/users')} className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-600 hover:text-gray-900">
+                    <ArrowLeft className="h-4 w-4" /> {t('admin.member.allAccounts')}
                 </button>
                 <div className="flex items-center gap-1 text-sm text-gray-500">
-                    <span className="hidden sm:inline mr-1">Account {position} of {users.length}</span>
+                    <span className="hidden sm:inline mr-1">{t('admin.member.positionOf', { position, total: users.length })}</span>
                     <button
                         onClick={() => prevId && navigate(`/admin/members/${prevId}`, { replace: true })}
                         disabled={!prevId}
                         className="rounded-md p-1.5 ring-1 ring-gray-300 bg-white hover:bg-gray-50 disabled:opacity-40"
-                        aria-label="Previous account"
+                        aria-label={t('admin.member.previousAccount')}
                     >
                         <ChevronLeft className="h-4 w-4" />
                     </button>
@@ -264,7 +265,7 @@ const AdminUserDetail = () => {
                         onClick={() => nextId && navigate(`/admin/members/${nextId}`, { replace: true })}
                         disabled={!nextId}
                         className="rounded-md p-1.5 ring-1 ring-gray-300 bg-white hover:bg-gray-50 disabled:opacity-40"
-                        aria-label="Next account"
+                        aria-label={t('admin.member.nextAccount')}
                     >
                         <ChevronRight className="h-4 w-4" />
                     </button>
@@ -272,9 +273,9 @@ const AdminUserDetail = () => {
             </div>
 
             {/* Account header */}
-            <section className="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200">
+            <section className="overflow-hidden rounded-2xl border border-gray-200/70 bg-white shadow-soft">
                 <div
-                    className="h-28 sm:h-36 bg-gradient-to-r from-blue-600 to-teal-500 bg-cover bg-center"
+                    className="hero-band h-28 sm:h-36 bg-cover bg-center"
                     style={account.banner ? { backgroundImage: `url(${ikUrl(account.banner, { w: 1600 })})` } : undefined}
                 />
                 <div className="p-5 sm:p-6">
@@ -289,10 +290,10 @@ const AdminUserDetail = () => {
                             <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-gray-500">
                                 <span className="inline-flex items-center gap-1"><MapPin className="h-4 w-4" /> {categoryLabel(account.category)}</span>
                                 <span className="text-gray-300">·</span>
-                                <span className="inline-flex items-center gap-1"><Calendar className="h-4 w-4" /> Joined {formatDate(account.createdAt)}</span>
+                                <span className="inline-flex items-center gap-1"><Calendar className="h-4 w-4" /> {t('common.joined')} {formatDate(account.createdAt)}</span>
                                 {account.approvalRequested && account.pending > 0 && (
                                     <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2 py-0.5 text-xs font-medium text-rose-700 ring-1 ring-inset ring-rose-600/20">
-                                        <Bell className="h-3 w-3" /> Requested approval
+                                        <Bell className="h-3 w-3" /> {t('admin.status.requested')}
                                     </span>
                                 )}
                             </div>
@@ -302,15 +303,15 @@ const AdminUserDetail = () => {
                         <div className="flex flex-col items-stretch sm:items-end gap-3 shrink-0">
                             <div className="grid grid-cols-3 gap-2 text-center">
                                 <div className="rounded-lg bg-gray-50 px-4 py-2">
-                                    <p className="text-xs text-gray-500 flex items-center justify-center gap-1"><Users className="h-3 w-3" /> Members</p>
+                                    <p className="text-xs text-gray-500 flex items-center justify-center gap-1"><Users className="h-3 w-3" /> {t('common.members')}</p>
                                     <p className="text-xl font-semibold tabular-nums">{account.memberCount}</p>
                                 </div>
                                 <div className="rounded-lg bg-green-50 px-4 py-2">
-                                    <p className="text-xs text-green-700">Approved</p>
+                                    <p className="text-xs text-green-700">{t('common.approved')}</p>
                                     <p className="text-xl font-semibold tabular-nums text-green-700">{account.approved}</p>
                                 </div>
                                 <div className="rounded-lg bg-amber-50 px-4 py-2">
-                                    <p className="text-xs text-amber-700">Pending</p>
+                                    <p className="text-xs text-amber-700">{t('common.pending')}</p>
                                     <p className="text-xl font-semibold tabular-nums text-amber-700">{account.pending}</p>
                                 </div>
                             </div>
@@ -318,10 +319,10 @@ const AdminUserDetail = () => {
                                 <button
                                     onClick={approveAll}
                                     disabled={pendingBusy}
-                                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-green-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-green-700 disabled:opacity-60"
+                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-[0_8px_20px_-8px_rgba(5,150,105,0.6)] transition hover:bg-emerald-700 disabled:opacity-60"
                                 >
                                     <CheckCircle className="h-4 w-4" />
-                                    {pendingBusy ? 'Approving…' : `Approve all pending (${account.pending})`}
+                                    {pendingBusy ? 'Approving…' : t('admin.member.approveAllPending', { count: account.pending })}
                                 </button>
                             )}
                         </div>
@@ -331,24 +332,24 @@ const AdminUserDetail = () => {
 
             {approvalError && (
                 <div className="rounded-md bg-red-50 p-3 text-sm text-red-700 ring-1 ring-red-200">
-                    Could not update approval: {approvalError.message || 'unknown error'}
+                    {t('admin.member.updateError')} {approvalError.message || t('common.unknownError')}
                 </div>
             )}
 
             {/* Members */}
             <div>
                 <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-                    <h2 className="text-lg font-semibold text-gray-900">Family members</h2>
-                    <div className="inline-flex rounded-lg bg-white ring-1 ring-gray-200 p-0.5 text-sm">
+                    <h2 className="text-lg font-semibold text-gray-900">{t('common.familyMembers')}</h2>
+                    <div className="inline-flex rounded-xl bg-gray-100 p-1 text-sm">
                         {[
-                            ['all', `All (${account.memberCount})`],
-                            ['pending', `Pending (${account.pending})`],
-                            ['approved', `Approved (${account.approved})`],
+                            ['all', t('admin.member.tabAll', { count: account.memberCount })],
+                            ['pending', t('admin.member.tabPending', { count: account.pending })],
+                            ['approved', t('admin.member.tabApproved', { count: account.approved })],
                         ].map(([key, label]) => (
                             <button
                                 key={key}
                                 onClick={() => setTab(key)}
-                                className={`px-3 py-1.5 rounded-md ${tab === key ? 'bg-gray-900 text-white' : 'text-gray-600 hover:bg-gray-100'}`}
+                                className={`px-3 py-1.5 rounded-lg font-medium transition-colors ${tab === key ? 'bg-white text-gray-900 shadow-xs' : 'text-gray-500 hover:text-gray-900'}`}
                             >
                                 {label}
                             </button>
@@ -357,8 +358,8 @@ const AdminUserDetail = () => {
                 </div>
 
                 {shown.length === 0 ? (
-                    <div className="rounded-xl bg-white p-10 text-center text-sm text-gray-500 ring-1 ring-gray-200">
-                        {account.memberCount === 0 ? 'This family has not added any members yet.' : 'No members in this view.'}
+                    <div className="rounded-2xl border border-dashed border-gray-300 bg-white/60 p-10 text-center text-sm text-gray-500">
+                        {account.memberCount === 0 ? t('admin.member.noMembers') : t('admin.member.noMembersInView')}
                     </div>
                 ) : (
                     <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">

@@ -33,12 +33,7 @@ apiInstance.interceptors.response.use(
             // Only redirect if a previously authenticated user's session expired on a protected page
             if (!isAuthPage) {
                 localStorage.removeItem("authorization");
-                if (currentPath.startsWith('/admin')) {
-                    localStorage.removeItem("adminAuthorization");
-                    window.location.href = "/admin/login";
-                } else {
-                    window.location.href = "/login";
-                }
+                window.location.href = "/login";
             }
         }
         return Promise.reject(error);
