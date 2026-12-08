@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useRef } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { getAllMembersThunk } from '../features/member/memberSlice';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -39,10 +39,31 @@ const Dashboard = () => {
 
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedLetter, setSelectedLetter] = useState('ALL');
-  const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [viewMode, setViewMode] = useState(() => {
     return localStorage.getItem('taran_contact_view_mode') || 'grid';
   });
+
+  // The search card sticks flush under the navbar; once stuck it gets a solid
+  // background so the list scrolling underneath never shows around it.
+  const filterBarRef = useRef(null);
+  const [navHeight, setNavHeight] = useState(64);
+  const [filterStuck, setFilterStuck] = useState(false);
+  useEffect(() => {
+    const update = () => {
+      const nav = document.querySelector('nav');
+      const h = nav ? nav.getBoundingClientRect().height : 64;
+      setNavHeight(h);
+      const el = filterBarRef.current;
+      if (el) setFilterStuck(el.getBoundingClientRect().top <= h + 0.5);
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, []);
 
   const handleViewModeChange = (mode) => {
     setViewMode(mode);
@@ -58,17 +79,6 @@ const Dashboard = () => {
       dispatch(getAllMembersThunk());
     }
   }, [dispatch, location.search]);
-
-  // Available categories in data
-  const availableCategories = useMemo(() => {
-    if (!members) return [];
-    const cats = new Set();
-    members.forEach((m) => {
-      const cat = m.userId?.category;
-      if (cat) cats.add(cat);
-    });
-    return Array.from(cats);
-  }, [members]);
 
   // Letters that actually have contacts
   const availableLetters = useMemo(() => {
@@ -112,15 +122,9 @@ const Dashboard = () => {
         if (firstLetter !== selectedLetter) return false;
       }
 
-      // 3. Category filter
-      if (selectedCategory !== 'ALL') {
-        const memberCat = member.userId?.category;
-        if (memberCat !== selectedCategory) return false;
-      }
-
       return true;
     });
-  }, [members, searchTerm, selectedLetter, selectedCategory]);
+  }, [members, searchTerm, selectedLetter]);
 
   // Group members by first letter for list view or structured view
   const groupedMembers = useMemo(() => {
@@ -144,7 +148,6 @@ const Dashboard = () => {
   const clearFilters = () => {
     setSearchTerm('');
     setSelectedLetter('ALL');
-    setSelectedCategory('ALL');
   };
 
   return (
@@ -222,8 +225,12 @@ const Dashboard = () => {
               </div>
             </div>
 
-            {/* Search, area filter and A-Z in a floating card over the hero */}
-            <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-14">
+            {/* Search and A-Z: floats over the hero, then sticks just below the navbar */}
+            <div
+              ref={filterBarRef}
+              style={{ top: navHeight }}
+              className={`sticky z-30 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-3 -mt-[4.25rem] transition-colors ${filterStuck ? 'bg-canvas' : 'bg-transparent'}`}
+            >
               <div className="rounded-2xl border border-gray-200/70 bg-white p-4 sm:p-5 shadow-medium">
             <div className="flex flex-col sm:flex-row gap-3">
               {/* Search input */}
@@ -248,23 +255,6 @@ const Dashboard = () => {
                 )}
               </div>
 
-              {/* Category Filter */}
-              {availableCategories.length > 0 && (
-                <div className="sm:w-56">
-                  <select
-                    value={selectedCategory}
-                    onChange={(e) => setSelectedCategory(e.target.value)}
-                    className="block w-full py-2.5 px-3 bg-gray-50/80 border border-gray-200 rounded-xl text-sm text-gray-700 focus:outline-none focus:ring-4 focus:ring-brand-100 focus:border-brand-400 focus:bg-white transition-all"
-                  >
-                    <option value="ALL">{t('directory.allAreas')}</option>
-                    {availableCategories.map((cat) => (
-                      <option key={cat} value={cat}>
-                        {CATEGORY_LABELS[cat] || cat}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
             </div>
 
             {/* Alphabetical Quick-Jump Bar */}
@@ -306,7 +296,7 @@ const Dashboard = () => {
         </div>
 
         {/* Main Content Area */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-3">
           {/* Error Message */}
           {error && (
             <div className="mb-6 bg-red-50 border border-red-200 rounded-2xl p-4 flex items-center">
@@ -321,7 +311,7 @@ const Dashboard = () => {
           )}
 
           {/* Active Filter Indicators */}
-          {(selectedLetter !== 'ALL' || selectedCategory !== 'ALL' || searchTerm) && (
+          {(selectedLetter !== 'ALL' || searchTerm) && (
             <div className="mb-5 flex items-center justify-between flex-wrap gap-2 text-xs">
               <div className="flex items-center space-x-2 flex-wrap gap-y-1">
                 <span className="text-gray-500 font-medium">{t('directory.activeFilters')}</span>
@@ -337,14 +327,6 @@ const Dashboard = () => {
                   <span className="inline-flex items-center px-2.5 py-1 bg-white border border-gray-200 rounded-lg text-gray-700">
                     {t('directory.filterLetter')} {selectedLetter}
                     <button onClick={() => setSelectedLetter('ALL')} className="ml-1.5 text-gray-400 hover:text-gray-600">
-                      <X className="h-3 w-3" />
-                    </button>
-                  </span>
-                )}
-                {selectedCategory !== 'ALL' && (
-                  <span className="inline-flex items-center px-2.5 py-1 bg-white border border-gray-200 rounded-lg text-gray-700">
-                    {t('directory.filterArea')} {CATEGORY_LABELS[selectedCategory] || selectedCategory}
-                    <button onClick={() => setSelectedCategory('ALL')} className="ml-1.5 text-gray-400 hover:text-gray-600">
                       <X className="h-3 w-3" />
                     </button>
                   </span>
@@ -588,11 +570,11 @@ const Dashboard = () => {
                 </div>
                 <h3 className="text-base font-bold text-gray-900">{t('directory.emptyTitle')}</h3>
                 <p className="text-xs text-gray-500 max-w-sm mx-auto mt-1">
-                  {searchTerm || selectedLetter !== 'ALL' || selectedCategory !== 'ALL'
+                  {searchTerm || selectedLetter !== 'ALL'
                     ? t('directory.emptyFiltered')
                     : t('directory.emptyAll')}
                 </p>
-                {(searchTerm || selectedLetter !== 'ALL' || selectedCategory !== 'ALL') && (
+                {(searchTerm || selectedLetter !== 'ALL') && (
                   <button
                     onClick={clearFilters}
                     className="mt-4 px-4 py-2 bg-primary-50 text-primary-600 rounded-xl text-xs font-semibold hover:bg-primary-100 transition-colors"
