@@ -4,7 +4,7 @@ import AdminDashboard from './AdminDashboard';
 import AdminOverview from './AdminOverview';
 import AdminUsersList from './AdminUsersList';
 import AdminMembersList from './AdminMembersList';
-import UserMembers from './UserMembers';
+import AdminUserDetail from './AdminUserDetail';
 
 const Admin = () => {
     const location = useLocation();
@@ -22,7 +22,7 @@ const Admin = () => {
     const getPageContent = () => {
         // If we're on a specific user's members page
         if (userId) {
-            return <UserMembers userId={userId} />;
+            return <AdminUserDetail />;
         }
 
         switch (getActivePage()) {

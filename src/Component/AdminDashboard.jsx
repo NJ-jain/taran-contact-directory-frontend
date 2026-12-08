@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { 
-    Users, 
+    Users,
+    UserCheck,
     Activity,
     Settings,
     LogOut,
@@ -43,7 +44,8 @@ const AdminDashboard = ({ children, activePage }) => {
 
     const navigation = [
         { name: 'Dashboard', path: '/admin', icon: Activity, current: activePage === 'dashboard' },
-        { name: 'Users', path: '/admin/users', icon: Users, current: activePage === 'users' },
+        { name: 'Accounts', path: '/admin/users', icon: Users, current: activePage === 'users' },
+        { name: 'Members', path: '/admin/members', icon: UserCheck, current: activePage === 'members' },
         { name: 'Settings', path: '/admin/settings', icon: Settings, current: activePage === 'settings' },
     ];
 

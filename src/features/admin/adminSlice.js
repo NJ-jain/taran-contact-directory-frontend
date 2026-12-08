@@ -51,6 +51,7 @@ const adminSlice = createSlice({
         membersError: null,
         approvalLoading: false,
         approvalError: null,
+        approvingIds: [],
     },
     reducers: {
         clearAdminData: (state) => {
@@ -94,21 +95,29 @@ const adminSlice = createSlice({
                 state.membersLoading = false;
                 state.membersError = action.payload;
             })
-            .addCase(approveMemberThunk.pending, (state) => {
+            .addCase(approveMemberThunk.pending, (state, action) => {
                 state.approvalLoading = true;
                 state.approvalError = null;
+                state.approvingIds = [...(state.approvingIds || []), action.meta.arg];
             })
             .addCase(approveMemberThunk.fulfilled, (state, action) => {
-                state.approvalLoading = false;
-                const updatedMembers = state.selectedUserMembers.map(member => 
-                    member._id === action.payload.member._id 
-                        ? { ...member, isApproved: action.payload.member.isApproved }
-                        : member
+                state.approvingIds = (state.approvingIds || []).filter((id) => id !== action.meta.arg);
+                state.approvalLoading = state.approvingIds.length > 0;
+                const { _id, isApproved } = action.payload.member;
+                state.selectedUserMembers = (state.selectedUserMembers || []).map(member =>
+                    member._id === _id ? { ...member, isApproved } : member
                 );
-                state.selectedUserMembers = updatedMembers;
+                // Keep the dashboard data in step so charts and tables update immediately
+                state.users = (state.users || []).map(user => ({
+                    ...user,
+                    members: (user.members || []).map(member =>
+                        member._id === _id ? { ...member, isApproved } : member
+                    ),
+                }));
             })
             .addCase(approveMemberThunk.rejected, (state, action) => {
-                state.approvalLoading = false;
+                state.approvingIds = (state.approvingIds || []).filter((id) => id !== action.meta.arg);
+                state.approvalLoading = state.approvingIds.length > 0;
                 state.approvalError = action.payload;
             });
     },

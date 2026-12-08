@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
 import { 
     Search, 
     UserCheck, 
@@ -16,6 +17,7 @@ import Avatar from './Avatar';
 
 const AdminMembersList = () => {
     const dispatch = useDispatch();
+    const navigate = useNavigate();
     const { users, loading, error, approvalLoading, approvalError } = useSelector((state) => state.admin);
     const [searchTerm, setSearchTerm] = useState('');
     const [filterStatus, setFilterStatus] = useState('all');
@@ -279,7 +281,7 @@ const AdminMembersList = () => {
                                             </div>
                                             <div className="mt-1 flex items-center text-sm text-gray-500">
                                                 <Users className="flex-shrink-0 mr-1.5 h-4 w-4 text-gray-400" />
-                                                <p>Added to {member.userEmail}</p>
+                                                <p>Added to <button type="button" onClick={() => navigate(`/admin/members/${member.userId}`)} className="text-blue-600 hover:underline">{member.userEmail}</button></p>
                                                 {member.userCategory && (
                                                     <span className="ml-2 text-xs text-gray-400">
                                                         ({member.userCategory})
