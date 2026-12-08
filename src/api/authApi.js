@@ -28,15 +28,9 @@ export const loginUserAdmin = async (userData) => {
     return response.data;
 };
 
-// Forgot password - send OTP
+// Forgot password: emails a one-time reset link
 export const forgotPassword = async (email) => {
     const response = await axios.post(`${getAuthBaseUrl()}/forgot-password`, { email });
-    return response.data;
-};
-
-// Verify OTP and reset password
-export const resetPassword = async (resetData) => {
-    const response = await axios.post(`${getAuthBaseUrl()}/verify-otp`, resetData);
     return response.data;
 };
 
@@ -52,11 +46,6 @@ export const resetPasswordWithToken = async (token, newPassword) => {
     return response.data;
 };
 
-// Send OTP (alternative endpoint)
-export const sendOTP = async (email) => {
-    const response = await axios.post(`${getAuthBaseUrl()}/send-otp`, { email });
-    return response.data;
-};
 
 // Phone login for community members: step 1 sends a code via WhatsApp/SMS
 export const sendPhoneOtpApi = async (phoneNumber) => {

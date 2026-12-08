@@ -59,8 +59,6 @@ export const checkConfirm = (password, confirm) => {
     return password === confirm ? null : 'validation.passwordMismatch';
 };
 
-export const checkOtp = (v) => (/^\d{6}$/.test(str(v)) ? null : 'validation.otpInvalid');
-
 export const checkDob = (v) => {
     const s = str(v);
     if (!s) return null;
@@ -93,8 +91,6 @@ export const serverFieldError = (data, fallbackField = null) => {
         EMAIL_EXISTS: 'validation.emailExists',
         EMAIL_FAILED: 'validation.emailSendFailed',
         TOKEN_INVALID: 'validation.linkInvalid',
-        OTP_INVALID: 'validation.otpWrong',
-        OTP_LOCKED: 'validation.otpLocked',
     };
     return {
         field: data?.field || fallbackField,

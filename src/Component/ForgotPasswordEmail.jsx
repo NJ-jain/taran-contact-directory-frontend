@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Mail, MailCheck, ArrowLeft, KeyRound, RotateCw } from 'lucide-react';
+import { Mail, MailCheck, ArrowLeft, RotateCw } from 'lucide-react';
 import { forgotPassword } from '../api/authApi';
 import { checkEmail, serverFieldError } from '../utils/validators';
 import AuthLayout, { AuthButton, FormAlert, authInputClass } from './AuthLayout';
@@ -81,15 +81,6 @@ const ForgotPasswordEmail = () => {
                     <FormAlert tone="info">{t('forgotPassword.spamHint')}</FormAlert>
                     {resent && <FormAlert tone="info">{t('forgotPassword.resent')}</FormAlert>}
                     <FormAlert>{serverError && errorText(serverError)}</FormAlert>
-
-                    <button
-                        type="button"
-                        onClick={() => navigate('/forgot-password-otp', { state: { email: email.trim() } })}
-                        className="w-full flex items-center justify-center gap-2 py-3 px-4 text-sm font-semibold rounded-xl text-white bg-brand-700 hover:bg-brand-800 focus:outline-none focus:ring-4 focus:ring-brand-200"
-                    >
-                        <KeyRound className="h-4 w-4" />
-                        {t('forgotPassword.enterCode')}
-                    </button>
 
                     <button
                         type="button"

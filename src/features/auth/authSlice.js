@@ -5,7 +5,6 @@ import {
     registerAdminUser, 
     loginUserAdmin, 
     forgotPassword, 
-    resetPassword,
     phoneLoginApi,
     sendPhoneOtpApi,
     verifyPhoneOtpApi
@@ -90,18 +89,6 @@ export const forgotPasswordThunk = createAsyncThunk(
     }
 );
 
-export const resetPasswordThunk = createAsyncThunk(
-    'auth/resetPassword',
-    async (resetData, { rejectWithValue }) => {
-        try {
-            const response = await resetPassword(resetData);
-            return response;
-        } catch (error) {
-            return rejectWithValue(error.response?.data || { message: error.message || 'Failed to reset password' });
-        }
-    }
-);
-
 const authSlice = createSlice({
     name: 'auth',
     initialState: {
@@ -110,7 +97,6 @@ const authSlice = createSlice({
         error: null,
         forgotPasswordSuccess: false,
         forgotPasswordData: null,
-        resetPasswordSuccess: false,
         phoneOtpSent: false,
         phoneOtpData: null,
     },
@@ -118,10 +104,6 @@ const authSlice = createSlice({
         clearForgotPasswordState: (state) => {
             state.forgotPasswordSuccess = false;
             state.forgotPasswordData = null;
-            state.error = null;
-        },
-        clearResetPasswordState: (state) => {
-            state.resetPasswordSuccess = false;
             state.error = null;
         },
         resetPhoneOtpState: (state) => {
@@ -214,23 +196,6 @@ const authSlice = createSlice({
                 state.forgotPasswordSuccess = false;
             })
 
-            // Reset Password
-            .addCase(resetPasswordThunk.pending, (state) => {
-                state.loading = true;
-                state.error = null;
-                state.resetPasswordSuccess = false;
-            })
-            .addCase(resetPasswordThunk.fulfilled, (state) => {
-                state.loading = false;
-                state.resetPasswordSuccess = true;
-                state.error = null;
-            })
-            .addCase(resetPasswordThunk.rejected, (state, action) => {
-                state.loading = false;
-                state.error = action.payload;
-                state.resetPasswordSuccess = false;
-            })
-
             // Admin Register
             .addCase(registerAdminThunk.pending, (state) => {
                 state.loading = true;
@@ -267,5 +232,5 @@ const authSlice = createSlice({
     },
 });
 
-export const { clearForgotPasswordState, clearResetPasswordState, resetPhoneOtpState, logout } = authSlice.actions;
+export const { clearForgotPasswordState, resetPhoneOtpState, logout } = authSlice.actions;
 export default authSlice.reducer;

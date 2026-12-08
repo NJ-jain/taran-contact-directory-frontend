@@ -55,6 +55,16 @@ const AuthLayout = ({ icon: Icon, iconTone = 'brand', title, subtitle, children,
                 </div>
 
                 {below}
+
+                <p className="text-center">
+                    <button
+                        type="button"
+                        onClick={() => navigate('/privacy')}
+                        className="text-xs text-gray-500 underline-offset-2 hover:text-brand-700 hover:underline"
+                    >
+                        {t('privacy.linkLabel')}
+                    </button>
+                </p>
             </div>
         </div>
     );

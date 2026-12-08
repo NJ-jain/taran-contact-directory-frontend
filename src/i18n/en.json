@@ -234,9 +234,8 @@
     "send": "Send reset link",
     "backToLogin": "Back to sign in",
     "sentTitle": "Check your email",
-    "sentBody": "If an account exists for {{email}}, we've sent a link to reset your password. The link and code expire in 30 minutes.",
-    "spamHint": "Can't find it? Check your Spam or Promotions folder.",
-    "enterCode": "I have a code",
+    "sentBody": "We have sent a password reset link to {{email}}. Open the email and click \"Set new password\" to choose a new one. The link works once and expires in 30 minutes.",
+    "spamHint": "Didn't get it? Check your Spam or Promotions folder, and make sure this is the email you registered with.",
     "resend": "Resend email",
     "resendIn": "Resend in {{time}}",
     "differentEmail": "Use a different email",
@@ -245,8 +244,6 @@
   "resetPassword": {
     "title": "Set a new password",
     "subtitle": "Choose a new password for your account.",
-    "sentTo": "Code sent to",
-    "otpLabel": "6-digit code",
     "newPassword": "New password",
     "newPasswordPlaceholder": "Enter a new password",
     "confirmPassword": "Confirm new password",
@@ -254,15 +251,11 @@
     "mismatch": "Passwords do not match",
     "success": "Password reset successfully! Redirecting to login...",
     "submitting": "Saving...",
-    "resend": "Didn't get the code? Send again",
-    "backToEmail": "Back",
-    "resendIn": "You can resend in {{time}}",
     "forAccount": "For account {{email}}",
-    "codeSubtitle": "Enter the 6-digit code from the email and choose a new password.",
     "submit": "Save new password",
     "checking": "Checking your link...",
     "invalidTitle": "This link has expired",
-    "invalidBody": "Reset links work once and only for 30 minutes. Request a new one and use the latest email.",
+    "invalidBody": "Reset links work once and only for 30 minutes. Request a new link and open the latest email.",
     "requestNew": "Request a new link",
     "successTitle": "Password changed",
     "successBody": "Your password has been updated. Sign in with your new password.",
@@ -403,9 +396,6 @@
     "passwordWeak": "Password must contain at least one letter and one number",
     "confirmRequired": "Please type the password again",
     "passwordMismatch": "Passwords do not match",
-    "otpInvalid": "Enter the 6-digit code from the email",
-    "otpWrong": "That code is wrong or has expired",
-    "otpLocked": "Too many wrong attempts. Please request a new code.",
     "dobInvalid": "Please enter a valid date",
     "dobFuture": "Date of birth cannot be in the future",
     "dobTooOld": "Please check the year (must be after 1900)",
@@ -419,5 +409,43 @@
     "ruleLetter": "One letter",
     "ruleNumber": "One number",
     "areaRequired": "Please choose your area"
+  },
+  "privacy": {
+    "title": "Privacy policy",
+    "linkLabel": "Privacy policy",
+    "updated": "Last updated: 9 December 2026",
+    "back": "Back to directory",
+    "intro": "Taran Directory (taran.co.in) is a contact directory for members of the Taran Jain samaj. This page explains what information we keep, why we keep it, and the choices you have.",
+    "sections": {
+      "collect": {
+        "title": "What we collect",
+        "body": "When you create an account we keep your email address and your password. The password is stored only in hashed form, so nobody can read it. For each family member you add, we keep their name, phone number, email, address or colony, date of birth, area, and an optional photo or banner image."
+      },
+      "use": {
+        "title": "How we use it",
+        "body": "We use this information to show approved members in the community directory, so samaj members can contact each other. We also use your email to sign you in and to send account emails such as password reset links. We do not sell your information or use it for advertising."
+      },
+      "visible": {
+        "title": "Who can see it",
+        "body": "A family member's details appear in the public directory only after a directory admin approves them. Until then, only you and the admins can see them. Admins can see all accounts so they can review and approve members."
+      },
+      "email": {
+        "title": "Email and Google",
+        "body": "We send account emails through the Gmail API from the directory's own Gmail address. We use this Google permission only to send those emails. We do not read, store or share anyone's Gmail messages."
+      },
+      "storage": {
+        "title": "Where it is stored",
+        "body": "Account and member data is stored in a MongoDB Atlas database hosted in India (Mumbai). Photos are stored with ImageKit. The website runs on Vercel and the server on Render."
+      },
+      "choices": {
+        "title": "Your choices",
+        "body": "You can edit your family members' details from your profile at any time. To remove a member, delete your account, or ask about your data, email us and we will take care of it."
+      },
+      "contact": {
+        "title": "Contact",
+        "body": "Questions about this policy or your data: {{email}}"
+      }
+    },
+    "contactEmail": "nn.jain5272@gmail.com"
   }
 }

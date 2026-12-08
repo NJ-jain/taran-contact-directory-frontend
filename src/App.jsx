@@ -10,8 +10,8 @@ import Profile from './Component/Profile';
 import Admin from './Component/admin';
 import AdminProtectedRoute from './Component/AdminProtectedRoute';
 import ForgotPasswordEmail from './Component/ForgotPasswordEmail';
-import ForgotPasswordOTP from './Component/ForgotPasswordOTP';
 import ResetPassword from './Component/ResetPassword';
+import Privacy from './Component/Privacy';
 import { useLanguage } from './i18n';
 
 function App() {
@@ -25,8 +25,10 @@ function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPasswordEmail />} />
-          <Route path="/forgot-password-otp" element={<ForgotPasswordOTP />} />
+          {/* Old "enter code" page: reset now happens only through the emailed link */}
+          <Route path="/forgot-password-otp" element={<Navigate to="/forgot-password" replace />} />
           <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/privacy" element={<Privacy />} />
           {/* One sign-in page for members and admins; old admin URLs redirect there */}
           <Route path="/admin/login" element={<Navigate to="/login" replace />} />
           <Route path="/admin/register" element={<Navigate to="/login" replace />} />
