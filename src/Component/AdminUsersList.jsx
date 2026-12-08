@@ -10,6 +10,7 @@ import {
     Image 
 } from 'lucide-react';
 import { getAllUsersThunk } from '../features/admin/adminSlice';
+import { ikUrl } from '../utils/imageUtils';
 
 const AdminUsersList = () => {
     const dispatch = useDispatch();
@@ -225,7 +226,7 @@ const AdminUsersList = () => {
                                             {user.banner ? (
                                                 <img 
                                                     className="h-10 w-10 sm:h-12 sm:w-12 rounded-full object-cover" 
-                                                    src={user.banner} 
+                                                    src={ikUrl(user.banner, { w: 96, h: 96 })}
                                                     alt="User avatar" 
                                                 />
                                             ) : (

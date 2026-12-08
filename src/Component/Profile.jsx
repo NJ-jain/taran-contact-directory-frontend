@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import Cropper from "react-easy-crop";
 import getCroppedImg from "../utils/cropImage";
+import { shrinkImage, ikUrl } from "../utils/imageUtils";
 import {
   createMemberThunk,
   updateMemberThunk,
@@ -249,7 +250,7 @@ const Profile = () => {
                 className="relative h-48 sm:h-64 md:h-72 w-full bg-cover bg-center"
                 style={{
                   backgroundImage: userData.banner
-                    ? `url('${userData.banner}')`
+                    ? `url('${ikUrl(userData.banner, { w: 1600 })}')`
                     : "linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #db2777 100%)",
                 }}
               >
@@ -561,7 +562,7 @@ const Profile = () => {
                 >
                   {selectedMember.dp ? (
                     <img
-                      src={selectedMember.dp}
+                      src={ikUrl(selectedMember.dp, { w: 192, h: 192 })}
                       alt="Preview"
                       className="w-full h-full object-cover"
                     />
@@ -578,9 +579,11 @@ const Profile = () => {
                   id="memberImageInput"
                   style={{ display: "none" }}
                   accept="image/*"
-                  onChange={(e) => {
-                    const file = e.target.files[0];
-                    if (file) {
+                  onChange={async (e) => {
+                    const original = e.target.files[0];
+                    if (original) {
+                      // Shrink to max 1200px JPEG before upload (phone photos are often 3-5 MB)
+                      const file = await shrinkImage(original, { maxSize: 1200, quality: 0.82 });
                       const imageUrl = URL.createObjectURL(file);
                       setSelectedMember((prev) => ({
                         ...prev,

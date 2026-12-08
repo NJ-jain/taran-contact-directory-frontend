@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { getMemberThunk, clearMemberDetails } from "../features/member/memberSlice";
 import Navbar from "./Navbar";
 import Avatar from "./Avatar";
+import { ikUrl } from "../utils/imageUtils";
 import { 
   Phone, 
   Mail, 
@@ -137,7 +138,7 @@ const Details = () => {
                   className="h-44 sm:h-56 md:h-64 w-full bg-cover bg-center relative"
                   style={{
                     backgroundImage: user.banner 
-                      ? `url('${user.banner}')` 
+                      ? `url('${ikUrl(user.banner, { w: 1600 })}')`
                       : 'linear-gradient(135deg, #3b82f6 0%, #6366f1 50%, #8b5cf6 100%)',
                   }}
                 >

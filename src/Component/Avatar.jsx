@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ikUrl } from '../utils/imageUtils';
 
 // Generates consistent, aesthetic gradients based on name
 const GRADIENTS = [
@@ -38,6 +39,18 @@ const SIZE_MAP = {
   '2xl': 'w-32 h-32 sm:w-40 sm:h-40 text-3xl sm:text-4xl',
 };
 
+// Pixel width to request from ImageKit for each size (about 2x the displayed
+// size, for sharp images on high-density phone screens). Few distinct values
+// so ImageKit's cache is shared across pages.
+const IMAGE_WIDTH = {
+  xs: 96,
+  sm: 96,
+  md: 96,
+  lg: 192,
+  xl: 192,
+  '2xl': 400,
+};
+
 const Avatar = ({
   src,
   firstName = '',
@@ -58,7 +71,7 @@ const Avatar = ({
     return (
       <div className={`relative flex-shrink-0 rounded-full overflow-hidden ${sizeClasses} ${className}`}>
         <img
-          src={src}
+          src={ikUrl(src, { w: IMAGE_WIDTH[size] || 96, h: IMAGE_WIDTH[size] || 96 })}
           alt={alt || fullName || 'Avatar'}
           className="w-full h-full object-cover"
           onError={() => setImageError(true)}
