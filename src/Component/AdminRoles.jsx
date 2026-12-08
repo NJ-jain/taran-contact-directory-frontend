@@ -5,6 +5,8 @@ import { getAdminSession } from '../utils/authToken';
 import { Card } from './admin-ui/ui';
 import { formatDate } from './admin-ui/adminData';
 import { t } from '../i18n';
+import { checkName, checkEmail, checkPassword, checkConfirm } from '../utils/validators';
+import { errorText } from './FieldError';
 
 const MIN_PASSWORD = 10;
 const emptyForm = { username: '', email: '', password: '', confirm: '' };
@@ -46,10 +48,13 @@ const AdminRoles = () => {
         e.preventDefault();
         setFormError('');
         const email = form.email.trim().toLowerCase();
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setFormError(t('admin.roles.invalidEmail'));
-        if (admins.some((a) => a.email === email)) return setFormError(t('admin.roles.alreadyAdmin'));
-        if (form.password.length < MIN_PASSWORD) return setFormError(t('admin.roles.passwordTooShort', { min: MIN_PASSWORD }));
-        if (form.password !== form.confirm) return setFormError(t('common.passwordsDontMatch'));
+        const problem =
+            (form.username.trim() && checkName(form.username)) ||
+            checkEmail(email) ||
+            (admins.some((a) => a.email === email) && t('admin.roles.alreadyAdmin')) ||
+            checkPassword(form.password, { min: MIN_PASSWORD }) ||
+            checkConfirm(form.password, form.confirm);
+        if (problem) return setFormError(errorText(problem));
 
         setSaving(true);
         try {

@@ -11,6 +11,7 @@ import Admin from './Component/admin';
 import AdminProtectedRoute from './Component/AdminProtectedRoute';
 import ForgotPasswordEmail from './Component/ForgotPasswordEmail';
 import ForgotPasswordOTP from './Component/ForgotPasswordOTP';
+import ResetPassword from './Component/ResetPassword';
 import { useLanguage } from './i18n';
 
 function App() {
@@ -25,6 +26,7 @@ function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPasswordEmail />} />
           <Route path="/forgot-password-otp" element={<ForgotPasswordOTP />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
           {/* One sign-in page for members and admins; old admin URLs redirect there */}
           <Route path="/admin/login" element={<Navigate to="/login" replace />} />
           <Route path="/admin/register" element={<Navigate to="/login" replace />} />

@@ -1,312 +1,202 @@
-import React, { useState, useEffect } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { useNavigate, useLocation } from 'react-router-dom';
-import { forgotPasswordThunk, resetPasswordThunk, clearForgotPasswordState, clearResetPasswordState } from '../features/auth/authSlice';
-import { Lock, ArrowLeft, ArrowRight, Eye, EyeOff } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { ShieldCheck, ArrowLeft, ArrowRight } from 'lucide-react';
+import { forgotPassword, resetPassword } from '../api/authApi';
+import { checkOtp, checkPassword, checkConfirm, collectErrors, serverFieldError } from '../utils/validators';
+import AuthLayout, { AuthButton, FormAlert, PasswordField, authInputClass } from './AuthLayout';
+import FieldError, { PasswordChecklist, errorText } from './FieldError';
 import { t } from '../i18n';
 
+const RESEND_SECONDS = 60;
+const formatTime = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+// Alternative to the email link: type the 6-digit code from the same email.
 const ForgotPasswordOTP = () => {
     const navigate = useNavigate();
     const location = useLocation();
-    const dispatch = useDispatch();
-    const { loading, error, resetPasswordSuccess } = useSelector((state) => state.auth);
-    
-    const [showPassword, setShowPassword] = useState(false);
-    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-    const [resendTimer, setResendTimer] = useState(0);
-    const [canResend, setCanResend] = useState(true);
-    
-    const [otp, setOtp] = useState('');
-    const [newPassword, setNewPassword] = useState('');
-    const [confirmPassword, setConfirmPassword] = useState('');
-
-    // Get email and optional devOtp from navigation state
     const email = location.state?.email;
-    const devOtp = location.state?.devOtp;
 
-    // Redirect if no email is provided
+    const [otp, setOtp] = useState('');
+    const [password, setPassword] = useState('');
+    const [confirm, setConfirm] = useState('');
+    const [errors, setErrors] = useState({});
+    const [submitted, setSubmitted] = useState(false);
+    const [saving, setSaving] = useState(false);
+    const [serverError, setServerError] = useState(null);
+    const [done, setDone] = useState(false);
+    const [cooldown, setCooldown] = useState(RESEND_SECONDS);
+    const [resending, setResending] = useState(false);
+
     useEffect(() => {
-        if (!email) {
-            navigate('/forgot-password');
-        }
-    }, [email, navigate]);
+        if (cooldown <= 0) return undefined;
+        const id = setTimeout(() => setCooldown((c) => c - 1), 1000);
+        return () => clearTimeout(id);
+    }, [cooldown]);
 
-    // Clear state when component mounts
-    useEffect(() => {
-        dispatch(clearForgotPasswordState());
-        dispatch(clearResetPasswordState());
-    }, [dispatch]);
+    if (!email) return <Navigate to="/forgot-password" replace />;
 
-    // Handle successful password reset
-    useEffect(() => {
-        if (resetPasswordSuccess) {
-            // Redirect to login after successful password reset
-            setTimeout(() => {
-                navigate('/login');
-            }, 2000);
-        }
-    }, [resetPasswordSuccess, navigate]);
+    const validate = (next = {}) => {
+        const v = { otp, password, confirm, ...next };
+        return collectErrors({
+            otp: checkOtp(v.otp),
+            newPassword: checkPassword(v.password),
+            confirm: checkConfirm(v.password, v.confirm),
+        });
+    };
+    const revalidate = (next) => submitted && setErrors(validate(next));
 
-    // Timer effect for resend OTP
-    useEffect(() => {
-        let interval;
-        if (resendTimer > 0) {
-            interval = setInterval(() => {
-                setResendTimer((prev) => {
-                    if (prev <= 1) {
-                        setCanResend(true);
-                        return 0;
-                    }
-                    return prev - 1;
-                });
-            }, 1000);
-        }
-        return () => {
-            if (interval) clearInterval(interval);
-        };
-    }, [resendTimer]);
-
-    const handleResetPassword = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        
-        if (newPassword !== confirmPassword) {
-            return;
+        setSubmitted(true);
+        const found = validate();
+        setErrors(found);
+        if (Object.keys(found).length) return;
+
+        setSaving(true);
+        setServerError(null);
+        try {
+            await resetPassword({ email, otp: otp.trim(), newPassword: password });
+            setDone(true);
+        } catch (err) {
+            const data = err.response?.data;
+            if (!err.response) {
+                setServerError('validation.generic');
+            } else {
+                const { field, error } = serverFieldError(data);
+                if (field === 'otp' || field === 'newPassword') setErrors((prev) => ({ ...prev, [field]: error }));
+                else setServerError(error);
+            }
+        } finally {
+            setSaving(false);
         }
-        
-        const resetData = {
-            email,
-            otp,
-            newPassword
-        };
-        
-        dispatch(resetPasswordThunk(resetData));
     };
 
-    const togglePasswordVisibility = () => {
-        setShowPassword(!showPassword);
+    const resend = async () => {
+        setResending(true);
+        setServerError(null);
+        try {
+            await forgotPassword(email);
+            setCooldown(RESEND_SECONDS);
+            setOtp('');
+            setErrors((prev) => ({ ...prev, otp: undefined }));
+        } catch (err) {
+            setServerError(err.response ? serverFieldError(err.response.data).error : 'validation.generic');
+        } finally {
+            setResending(false);
+        }
     };
 
-    const toggleConfirmPasswordVisibility = () => {
-        setShowConfirmPassword(!showConfirmPassword);
-    };
-
-    const goBackToEmail = () => {
-        navigate('/forgot-password');
-    };
-
-    const resendOTP = () => {
-        if (!canResend || !email) return;
-        
-        dispatch(forgotPasswordThunk(email));
-        setCanResend(false);
-        setResendTimer(120); // 2 minutes = 120 seconds
-    };
-
-    // If no email, show loading or redirect
-    if (!email) {
+    if (done) {
         return (
-            <div className="auth-bg flex items-center justify-center">
-                <div className="text-center">
-                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600 mx-auto"></div>
-                    <p className="mt-2 text-gray-600">{t('common.loading')}</p>
-                </div>
-            </div>
+            <AuthLayout icon={ShieldCheck} iconTone="success" title={t('resetPassword.successTitle')} subtitle={t('resetPassword.successBody')}>
+                <button
+                    type="button"
+                    onClick={() => navigate('/login', { replace: true })}
+                    className="w-full flex items-center justify-center gap-2 py-3 px-4 text-sm font-semibold rounded-xl text-white bg-brand-700 hover:bg-brand-800"
+                >
+                    {t('resetPassword.goToLogin')}
+                    <ArrowRight className="h-4 w-4" />
+                </button>
+            </AuthLayout>
         );
     }
 
     return (
-        <div className="auth-bg flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-            <div className="max-w-md w-full space-y-8">
-                {/* Header */}
+        <AuthLayout
+            title={t('resetPassword.title')}
+            subtitle={t('resetPassword.codeSubtitle')}
+            below={
                 <div className="text-center">
-                    <div className="mx-auto h-16 w-16 bg-primary-500 rounded-full flex items-center justify-center shadow-medium">
-                        <Lock className="h-8 w-8 text-white" />
-                    </div>
-                    <h2 className="mt-6 text-3xl font-bold text-gray-900">
-                        {t('resetPassword.title')}
-                    </h2>
-                    <p className="mt-2 text-sm text-gray-600">
-                        {t('resetPassword.subtitle')}
-                    </p>
+                    <button
+                        type="button"
+                        onClick={() => navigate('/forgot-password', { state: { email } })}
+                        className="inline-flex items-center text-sm font-medium text-gray-600 hover:text-gray-900"
+                    >
+                        <ArrowLeft className="h-4 w-4 mr-1" />
+                        {t('resetPassword.backToEmail')}
+                    </button>
+                </div>
+            }
+        >
+            <form className="space-y-5" onSubmit={handleSubmit} noValidate>
+                <div className="rounded-xl bg-gray-50 px-4 py-3 text-sm text-gray-600">
+                    {t('resetPassword.sentTo')} <span className="font-medium text-gray-900 break-all">{email}</span>
                 </div>
 
-                {/* Form */}
-                <div className="bg-white/85 backdrop-blur-xl rounded-3xl shadow-lift border border-white p-6 sm:p-8 animate-slide-up">
-                    <form className="space-y-6" onSubmit={handleResetPassword}>
-                        {/* Email Display */}
-                        <div className="bg-gray-50 rounded-lg p-4">
-                            <p className="text-sm text-gray-600">
-                                {t('resetPassword.sentTo')} <span className="font-medium text-gray-900">{email}</span>
-                            </p>
-                        </div>
-
-                        {/* OTP Input */}
-                        <div>
-                            <label htmlFor="otp" className="block text-sm font-medium text-gray-700 mb-2">
-                                {t('resetPassword.otpLabel')}
-                            </label>
-                            <input
-                                id="otp"
-                                name="otp"
-                                type="text"
-                                required
-                                value={otp}
-                                onChange={(e) => setOtp(e.target.value)}
-                                className="block w-full px-3 py-3 border border-gray-300 rounded-xl leading-5 bg-gray-50/70 placeholder-gray-400 focus:outline-none focus:bg-white focus:ring-4 focus:ring-brand-100 focus:border-brand-400 transition-all duration-200 text-center text-lg font-mono"
-                                placeholder="000000"
-                                maxLength="6"
-                            />
-                        </div>
-
-
-                        {/* New Password */}
-                        <div>
-                            <label htmlFor="newPassword" className="block text-sm font-medium text-gray-700 mb-2">
-                                {t('resetPassword.newPassword')}
-                            </label>
-                            <div className="relative">
-                                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                    <Lock className="h-5 w-5 text-gray-400" />
-                                </div>
-                                <input
-                                    id="newPassword"
-                                    name="newPassword"
-                                    type={showPassword ? "text" : "password"}
-                                    required
-                                    value={newPassword}
-                                    onChange={(e) => setNewPassword(e.target.value)}
-                                    className="block w-full pl-10 pr-10 py-3 border border-gray-300 rounded-xl leading-5 bg-gray-50/70 placeholder-gray-400 focus:outline-none focus:bg-white focus:ring-4 focus:ring-brand-100 focus:border-brand-400 transition-all duration-200"
-                                    placeholder={t('resetPassword.newPasswordPlaceholder')}
-                                />
-                                <button
-                                    type="button"
-                                    onClick={togglePasswordVisibility}
-                                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 transition-colors duration-200"
-                                >
-                                    {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-                                </button>
-                            </div>
-                        </div>
-
-                        {/* Confirm Password */}
-                        <div>
-                            <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 mb-2">
-                                {t('resetPassword.confirmPassword')}
-                            </label>
-                            <div className="relative">
-                                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                    <Lock className="h-5 w-5 text-gray-400" />
-                                </div>
-                                <input
-                                    id="confirmPassword"
-                                    name="confirmPassword"
-                                    type={showConfirmPassword ? "text" : "password"}
-                                    required
-                                    value={confirmPassword}
-                                    onChange={(e) => setConfirmPassword(e.target.value)}
-                                    className="block w-full pl-10 pr-10 py-3 border border-gray-300 rounded-xl leading-5 bg-gray-50/70 placeholder-gray-400 focus:outline-none focus:bg-white focus:ring-4 focus:ring-brand-100 focus:border-brand-400 transition-all duration-200"
-                                    placeholder={t('resetPassword.confirmPasswordPlaceholder')}
-                                />
-                                <button
-                                    type="button"
-                                    onClick={toggleConfirmPasswordVisibility}
-                                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 transition-colors duration-200"
-                                >
-                                    {showConfirmPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-                                </button>
-                            </div>
-                        </div>
-
-                        {/* Password Mismatch Error */}
-                        {newPassword && confirmPassword && newPassword !== confirmPassword && (
-                            <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-                                <p className="text-sm text-red-700">{t('resetPassword.mismatch')}</p>
-                            </div>
-                        )}
-
-                        {/* Error Message */}
-                        {error && (
-                            <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-                                <div className="flex">
-                                    <div className="flex-shrink-0">
-                                        <svg className="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
-                                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
-                                        </svg>
-                                    </div>
-                                    <div className="ml-3">
-                                        <p className="text-sm text-red-700">{error.message}</p>
-                                    </div>
-                                </div>
-                            </div>
-                        )}
-
-                        {/* Success Message */}
-                        {resetPasswordSuccess && (
-                            <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-                                <div className="flex">
-                                    <div className="flex-shrink-0">
-                                        <svg className="h-5 w-5 text-green-400" viewBox="0 0 20 20" fill="currentColor">
-                                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                                        </svg>
-                                    </div>
-                                    <div className="ml-3">
-                                        <p className="text-sm text-green-700">{t('resetPassword.success')}</p>
-                                    </div>
-                                </div>
-                            </div>
-                        )}
-
-                        {/* Submit Button */}
-                        <button
-                            type="submit"
-                            disabled={loading || newPassword !== confirmPassword || !newPassword || !confirmPassword}
-                            className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-semibold rounded-xl text-white bg-brand-700 hover:bg-brand-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 hover:-translate-y-0.5"
-                        >
-                            {loading ? (
-                                <div className="flex items-center">
-                                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                                    {t('resetPassword.submitting')}
-                                </div>
-                            ) : (
-                                <div className="flex items-center">
-                                    {t('resetPassword.title')}
-                                    <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform duration-200" />
-                                </div>
-                            )}
-                        </button>
-
-                        {/* Resend OTP */}
-                        <div className="text-center">
-                            {canResend ? (
-                                <button
-                                    type="button"
-                                    onClick={resendOTP}
-                                    disabled={loading}
-                                    className="text-sm text-primary-600 hover:text-primary-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
-                                >
-                                    {t('resetPassword.resend')}
-                                </button>
-                            ) : (
-                                <div className="text-sm text-gray-500">
-                                    {t('resetPassword.resendIn', { time: `${Math.floor(resendTimer / 60)}:${(resendTimer % 60).toString().padStart(2, '0')}` })}
-                                </div>
-                            )}
-                        </div>
-                    </form>
-
-                    {/* Back to Email */}
-                    <div className="mt-6 text-center">
-                        <button
-                            onClick={goBackToEmail}
-                            className="flex items-center justify-center mx-auto text-sm text-gray-600 hover:text-gray-900 transition-colors duration-200"
-                        >
-                            <ArrowLeft className="h-4 w-4 mr-1" />
-                            {t('resetPassword.backToEmail')}
-                        </button>
-                    </div>
+                <div>
+                    <label htmlFor="otp" className="block text-sm font-medium text-gray-700 mb-2">
+                        {t('resetPassword.otpLabel')}
+                    </label>
+                    <input
+                        id="otp"
+                        name="otp"
+                        type="text"
+                        inputMode="numeric"
+                        autoComplete="one-time-code"
+                        autoFocus
+                        maxLength={6}
+                        value={otp}
+                        onChange={(e) => {
+                            const digits = e.target.value.replace(/\D/g, '').slice(0, 6);
+                            setOtp(digits);
+                            revalidate({ otp: digits });
+                        }}
+                        aria-invalid={!!errors.otp}
+                        aria-describedby={errors.otp ? 'otp-error' : undefined}
+                        className={authInputClass(errors.otp, 'px-3 text-center text-xl tracking-[0.5em] font-mono')}
+                        placeholder="••••••"
+                    />
+                    <FieldError id="otp-error" error={errors.otp} />
                 </div>
-            </div>
-        </div>
+
+                <PasswordField
+                    id="newPassword"
+                    label={t('resetPassword.newPassword')}
+                    value={password}
+                    onChange={(e) => {
+                        setPassword(e.target.value);
+                        revalidate({ password: e.target.value });
+                    }}
+                    error={errors.newPassword}
+                    placeholder={t('resetPassword.newPasswordPlaceholder')}
+                >
+                    <PasswordChecklist value={password} />
+                </PasswordField>
+
+                <PasswordField
+                    id="confirmPassword"
+                    label={t('resetPassword.confirmPassword')}
+                    value={confirm}
+                    onChange={(e) => {
+                        setConfirm(e.target.value);
+                        revalidate({ confirm: e.target.value });
+                    }}
+                    error={errors.confirm}
+                    placeholder={t('resetPassword.confirmPasswordPlaceholder')}
+                />
+
+                <FormAlert>{serverError && errorText(serverError)}</FormAlert>
+
+                <AuthButton loading={saving} loadingText={t('resetPassword.submitting')}>
+                    {t('resetPassword.submit')}
+                </AuthButton>
+
+                <div className="text-center text-sm">
+                    {cooldown > 0 ? (
+                        <span className="text-gray-500">{t('resetPassword.resendIn', { time: formatTime(cooldown) })}</span>
+                    ) : (
+                        <button
+                            type="button"
+                            onClick={resend}
+                            disabled={resending}
+                            className="font-medium text-brand-700 hover:text-brand-800 disabled:opacity-60"
+                        >
+                            {t('resetPassword.resend')}
+                        </button>
+                    )}
+                </div>
+            </form>
+        </AuthLayout>
     );
 };
 

@@ -70,9 +70,12 @@ const Navbar = () => {
 
                     {/* Desktop Navigation */}
                     <div className="hidden md:flex items-center space-x-5">
-                        <div className="relative w-64 lg:w-72">
-                            <SearchResults />
-                        </div>
+                        {/* The directory page has its own search bar, so the quick search is only shown elsewhere */}
+                        {!isOnHomePage && (
+                            <div className="relative w-64 lg:w-72">
+                                <SearchResults />
+                            </div>
+                        )}
                         <LanguageSwitcher />
 
                         {!isAuthenticated ? (
@@ -167,12 +170,8 @@ const Navbar = () => {
             {menuOpen && (
                 <div className="md:hidden animate-slide-up border-t border-gray-100 bg-white shadow-xl">
                     <div className="px-4 pt-3 pb-4 space-y-2">
-                        <div className="py-2">
-                            <SearchResults />
-                        </div>
-
                         {!isAuthenticated ? (
-                            <div className="space-y-2 pt-2 border-t border-gray-100">
+                            <div className="space-y-2">
                                 <button
                                     onClick={() => {
                                         navigate(isAdmin ? '/admin' : '/login');
@@ -193,7 +192,7 @@ const Navbar = () => {
                                 </button>
                             </div>
                         ) : (
-                            <div className="space-y-1.5 pt-2 border-t border-gray-100">
+                            <div className="space-y-1.5">
                                 <div className="flex items-center space-x-3 px-3 py-2 bg-gray-50 rounded-xl mb-3">
                                     <Avatar
                                         src={primaryMember?.dp}

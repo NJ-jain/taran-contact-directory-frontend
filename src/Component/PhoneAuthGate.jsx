@@ -9,6 +9,7 @@ import {
   Lock
 } from 'lucide-react';
 import { t } from '../i18n';
+import { checkPhone } from '../utils/validators';
 
 const PhoneAuthGate = ({ 
   onSuccess, 
@@ -38,7 +39,7 @@ const PhoneAuthGate = ({
     setLocalError('');
 
     const cleanNumber = phoneNumber.trim();
-    if (cleanNumber.length !== 10) {
+    if (checkPhone(cleanNumber, { required: true })) {
       setLocalError(t('phoneGate.invalidNumber'));
       return;
     }

@@ -40,6 +40,18 @@ export const resetPassword = async (resetData) => {
     return response.data;
 };
 
+// Reset link from the email: is it still valid? Returns { success, email (masked) }
+export const checkResetToken = async (token) => {
+    const response = await axios.post(`${getAuthBaseUrl()}/reset-password/check`, { token });
+    return response.data;
+};
+
+// Reset link from the email: set the new password
+export const resetPasswordWithToken = async (token, newPassword) => {
+    const response = await axios.post(`${getAuthBaseUrl()}/reset-password`, { token, newPassword });
+    return response.data;
+};
+
 // Send OTP (alternative endpoint)
 export const sendOTP = async (email) => {
     const response = await axios.post(`${getAuthBaseUrl()}/send-otp`, { email });

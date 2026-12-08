@@ -28,6 +28,8 @@ import {
 import Navbar from "./Navbar";
 import Avatar from "./Avatar";
 import { t } from '../i18n';
+import FieldError from './FieldError';
+import { checkName, checkEmail, checkPhone, checkAddress, checkDob, checkAbout, collectErrors, serverFieldError, LIMITS } from '../utils/validators';
 
 const CATEGORY_OPTIONS = [
   { value: "ashoka_garden", get label() { return `${t('areas.ashoka_garden')} 🌳`; } },
@@ -73,6 +75,8 @@ const Profile = () => {
   const [isMemberModalOpen, setIsMemberModalOpen] = useState(false);
   const [selectedMember, setSelectedMember] = useState(null);
   const [fieldErrors, setFieldErrors] = useState({});
+  const [aboutError, setAboutError] = useState(null);
+  const [savingAbout, setSavingAbout] = useState(false);
   const [savingMember, setSavingMember] = useState(false);
   const [memberFormError, setMemberFormError] = useState('');
 
@@ -157,8 +161,18 @@ const Profile = () => {
   };
 
   const handleAboutUsSave = async () => {
-    await dispatch(updateUserThunk({ aboutUs: aboutUsText }));
-    setIsEditingAboutUs(false);
+    const problem = checkAbout(aboutUsText);
+    setAboutError(problem);
+    if (problem) return;
+    setSavingAbout(true);
+    try {
+      await dispatch(updateUserThunk({ aboutUs: aboutUsText.trim() })).unwrap();
+      setIsEditingAboutUs(false);
+    } catch (err) {
+      setAboutError(serverFieldError(err).error);
+    } finally {
+      setSavingAbout(false);
+    }
   };
 
   const handleAddMemberClick = () => {
@@ -196,13 +210,15 @@ const Profile = () => {
   };
 
   const validateFields = () => {
-    const errors = {};
-    if (!selectedMember?.firstName?.trim()) errors.firstName = t('profile.firstNameRequired');
-    if (!selectedMember?.lastName?.trim()) errors.lastName = t('profile.lastNameRequired');
-    const email = selectedMember?.email?.trim();
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = t('profile.emailInvalid');
-    const phoneDigits = (selectedMember?.phoneNumber || '').replace(/\D/g, '');
-    if (phoneDigits && (phoneDigits.length < 10 || phoneDigits.length > 13)) errors.phoneNumber = t('profile.phoneInvalid');
+    const m = selectedMember || {};
+    const errors = collectErrors({
+      firstName: checkName(m.firstName),
+      lastName: checkName(m.lastName),
+      email: checkEmail(m.email, { required: false }),
+      phoneNumber: checkPhone(m.phoneNumber),
+      address: checkAddress(m.address),
+      dob: checkDob(m.dob),
+    });
     setFieldErrors(errors);
     return Object.keys(errors).length === 0;
   };
@@ -222,10 +238,11 @@ const Profile = () => {
     } catch (err) {
       setSavingMember(false);
       const message = err?.message || t('profile.memberSaveFailed');
+      // Older servers send no field: fall back to spotting "email" in the message
       const field = err?.field || (/email/i.test(message) ? 'email' : null);
       if (field) {
-        const text = err?.code === 'EMAIL_EXISTS' || /already exists/i.test(message) ? t('profile.emailExists') : message;
-        setFieldErrors((prev) => ({ ...prev, [field]: text }));
+        const isDuplicate = err?.code === 'EMAIL_EXISTS' || /already exists/i.test(message);
+        setFieldErrors((prev) => ({ ...prev, [field]: isDuplicate ? t('profile.emailExists') : serverFieldError(err).error }));
       } else {
         setMemberFormError(message);
       }
@@ -413,16 +430,23 @@ const Profile = () => {
                     <div className="space-y-3 mt-3">
                       <textarea
                         value={aboutUsText}
-                        onChange={(e) => setAboutUsText(e.target.value)}
+                        onChange={(e) => { setAboutUsText(e.target.value); setAboutError(null); }}
                         placeholder={t('profile.aboutPlaceholder')}
-                        className="w-full p-3.5 border border-gray-200 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
+                        maxLength={LIMITS.aboutMax}
+                        aria-invalid={!!aboutError}
+                        className={`w-full p-3.5 border rounded-2xl text-sm focus:outline-none focus:ring-2 focus:border-transparent transition-all ${aboutError ? 'border-red-400 focus:ring-red-200' : 'border-gray-200 focus:ring-primary-500'}`}
                         rows="3"
                       />
+                      <div className="flex items-start justify-between gap-2 -mt-2">
+                        <FieldError error={aboutError} />
+                        <span className="ml-auto mt-1.5 text-xs text-gray-400">{aboutUsText.length}/{LIMITS.aboutMax}</span>
+                      </div>
                       <button
                         onClick={handleAboutUsSave}
-                        className="inline-flex items-center px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold shadow-xs transition-all"
+                        disabled={savingAbout}
+                        className="inline-flex items-center px-4 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white rounded-xl text-xs font-semibold shadow-xs transition-all"
                       >
-                        <Save className="w-3.5 h-3.5 mr-1.5" />
+                        {savingAbout ? <span className="w-3.5 h-3.5 mr-1.5 animate-spin rounded-full border-2 border-white border-t-transparent" /> : <Save className="w-3.5 h-3.5 mr-1.5" />}
                         {t('profile.saveAbout')}
                       </button>
                     </div>
@@ -702,12 +726,12 @@ const Profile = () => {
                         setSelectedMember({ ...selectedMember, firstName: e.target.value });
                         setFieldErrors({ ...fieldErrors, firstName: null });
                       }}
-                      className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white"
+                      maxLength={LIMITS.nameMax}
+                      aria-invalid={!!fieldErrors.firstName}
+                      className={`w-full px-3 py-2 bg-gray-50 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:bg-white ${fieldErrors.firstName ? 'border-red-400 focus:ring-red-200' : 'border-gray-200 focus:ring-primary-500'}`}
                       placeholder={t('profile.firstNamePlaceholder')}
                     />
-                    {fieldErrors.firstName && (
-                      <p className="text-red-500 text-xs mt-1">{fieldErrors.firstName}</p>
-                    )}
+                    <FieldError error={fieldErrors.firstName} />
                   </div>
 
                   <div>
@@ -721,12 +745,12 @@ const Profile = () => {
                         setSelectedMember({ ...selectedMember, lastName: e.target.value });
                         setFieldErrors({ ...fieldErrors, lastName: null });
                       }}
-                      className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white"
+                      maxLength={LIMITS.nameMax}
+                      aria-invalid={!!fieldErrors.lastName}
+                      className={`w-full px-3 py-2 bg-gray-50 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:bg-white ${fieldErrors.lastName ? 'border-red-400 focus:ring-red-200' : 'border-gray-200 focus:ring-primary-500'}`}
                       placeholder={t('profile.lastNamePlaceholder')}
                     />
-                    {fieldErrors.lastName && (
-                      <p className="text-red-500 text-xs mt-1">{fieldErrors.lastName}</p>
-                    )}
+                    <FieldError error={fieldErrors.lastName} />
                   </div>
                 </div>
 
@@ -736,6 +760,8 @@ const Profile = () => {
                   </label>
                   <input
                     type="tel"
+                    inputMode="tel"
+                    maxLength={16}
                     value={selectedMember.phoneNumber || ""}
                     onChange={(e) =>
                       { setSelectedMember({ ...selectedMember, phoneNumber: e.target.value }); setFieldErrors({ ...fieldErrors, phoneNumber: null }); }
@@ -744,7 +770,7 @@ const Profile = () => {
                     className={`w-full px-3 py-2 bg-gray-50 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:bg-white ${fieldErrors.phoneNumber ? 'border-red-400 focus:ring-red-200' : 'border-gray-200 focus:ring-primary-500'}`}
                     placeholder={t('profile.phonePlaceholder')}
                   />
-                  {fieldErrors.phoneNumber && <p className="text-red-500 text-xs mt-1">{fieldErrors.phoneNumber}</p>}
+                  <FieldError error={fieldErrors.phoneNumber} />
                 </div>
 
                 <div>
@@ -761,7 +787,7 @@ const Profile = () => {
                     className={`w-full px-3 py-2 bg-gray-50 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:bg-white ${fieldErrors.email ? 'border-red-400 focus:ring-red-200' : 'border-gray-200 focus:ring-primary-500'}`}
                     placeholder={t('profile.emailPlaceholder')}
                   />
-                  {fieldErrors.email && <p className="text-red-500 text-xs mt-1">{fieldErrors.email}</p>}
+                  <FieldError error={fieldErrors.email} />
                 </div>
 
                 <div>
@@ -772,11 +798,14 @@ const Profile = () => {
                     type="text"
                     value={selectedMember.address || ""}
                     onChange={(e) =>
-                      setSelectedMember({ ...selectedMember, address: e.target.value })
+                      { setSelectedMember({ ...selectedMember, address: e.target.value }); setFieldErrors({ ...fieldErrors, address: null }); }
                     }
-                    className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white"
+                    maxLength={LIMITS.addressMax}
+                    aria-invalid={!!fieldErrors.address}
+                    className={`w-full px-3 py-2 bg-gray-50 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:bg-white ${fieldErrors.address ? 'border-red-400 focus:ring-red-200' : 'border-gray-200 focus:ring-primary-500'}`}
                     placeholder={t('profile.addressPlaceholder')}
                   />
+                  <FieldError error={fieldErrors.address} />
                 </div>
 
                 <div>
@@ -787,10 +816,14 @@ const Profile = () => {
                     type="date"
                     value={selectedMember.dob || ""}
                     onChange={(e) =>
-                      setSelectedMember({ ...selectedMember, dob: e.target.value })
+                      { setSelectedMember({ ...selectedMember, dob: e.target.value }); setFieldErrors({ ...fieldErrors, dob: null }); }
                     }
-                    className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white"
+                    min="1900-01-01"
+                    max={new Date().toISOString().slice(0, 10)}
+                    aria-invalid={!!fieldErrors.dob}
+                    className={`w-full px-3 py-2 bg-gray-50 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:bg-white ${fieldErrors.dob ? 'border-red-400 focus:ring-red-200' : 'border-gray-200 focus:ring-primary-500'}`}
                   />
+                  <FieldError error={fieldErrors.dob} />
                 </div>
 
                 {/* Family Head Checkbox */}
