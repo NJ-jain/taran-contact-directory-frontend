@@ -46,17 +46,17 @@ export const sendOTP = async (email) => {
     return response.data;
 };
 
-// Direct phone login for community members (No OTP required)
-export const phoneLoginApi = async ({ phoneNumber }) => {
-    const response = await axios.post(`${getAuthBaseUrl()}/phone/login`, { phoneNumber });
+// Phone login for community members: step 1 sends a code via WhatsApp/SMS
+export const sendPhoneOtpApi = async (phoneNumber) => {
+    const response = await axios.post(`${getAuthBaseUrl()}/phone/send-otp`, { phoneNumber });
     return response.data;
 };
 
-// Aliases for backwards compatibility
-export const sendPhoneOtpApi = async (phoneNumber) => {
-    return phoneLoginApi({ phoneNumber });
+// Step 2: verify the code and receive a session token
+export const verifyPhoneOtpApi = async ({ phoneNumber, otp }) => {
+    const response = await axios.post(`${getAuthBaseUrl()}/phone/verify-otp`, { phoneNumber, otp });
+    return response.data;
 };
 
-export const verifyPhoneOtpApi = async ({ phoneNumber }) => {
-    return phoneLoginApi({ phoneNumber });
-};
+// Kept for existing imports: performs step 2 (requires otp)
+export const phoneLoginApi = verifyPhoneOtpApi;

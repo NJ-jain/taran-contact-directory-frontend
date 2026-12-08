@@ -214,12 +214,6 @@ const Register = () => {
                         >
                             Sign in to existing account
                         </button>
-                        <button
-                            onClick={() => navigate('/admin/register')}
-                            className="w-full flex justify-center py-2 px-4 border border-primary-300 rounded-lg shadow-sm text-sm font-medium text-primary-700 bg-primary-50 hover:bg-primary-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 transition-all duration-200"
-                        >
-                            Register as Admin
-                        </button>
                     </div>
                 </div>
             </div>

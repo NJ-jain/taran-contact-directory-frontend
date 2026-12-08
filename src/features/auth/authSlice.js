@@ -16,7 +16,8 @@ export const phoneLoginThunk = createAsyncThunk(
     async (arg, { rejectWithValue }) => {
         try {
             const phoneNumber = typeof arg === 'string' ? arg : (arg?.phoneNumber || '');
-            const response = await phoneLoginApi({ phoneNumber });
+            const otp = typeof arg === 'string' ? '' : (arg?.otp || '');
+            const response = await phoneLoginApi({ phoneNumber, otp });
             return response;
         } catch (error) {
             return rejectWithValue(error.response?.data || { message: error.message || 'Login failed' });

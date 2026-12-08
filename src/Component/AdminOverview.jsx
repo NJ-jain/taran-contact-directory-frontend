@@ -49,32 +49,24 @@ const AdminOverview = () => {
             name: 'Total Users',
             value: totalUsers,
             icon: Users,
-            change: '+12%',
-            changeType: 'positive',
             color: 'bg-blue-500'
         },
         {
             name: 'Total Members',
             value: totalMembers,
             icon: UserCheck,
-            change: '+8%',
-            changeType: 'positive',
             color: 'bg-green-500'
         },
         {
             name: 'Approved Members',
             value: approvedMembers,
             icon: UserCheck,
-            change: '+15%',
-            changeType: 'positive',
             color: 'bg-emerald-500'
         },
         {
             name: 'Pending Approvals',
             value: pendingMembers,
             icon: UserX,
-            change: '-3%',
-            changeType: 'negative',
             color: 'bg-orange-500'
         }
     ];
@@ -105,11 +97,6 @@ const AdminOverview = () => {
                         </dt>
                         <dd className="ml-16 flex items-baseline">
                             <p className="text-xl sm:text-2xl font-semibold text-gray-900">{stat.value}</p>
-                            <p className={`ml-2 flex items-baseline text-sm font-semibold ${
-                                stat.changeType === 'positive' ? 'text-green-600' : 'text-red-600'
-                            }`}>
-                                {stat.change}
-                            </p>
                         </dd>
                     </div>
                 ))}
