@@ -35,7 +35,7 @@ const Navbar = () => {
     };
 
     const isOnProfilePage = location.pathname === '/profile';
-    const isOnHomePage = location.pathname === '/';
+    const isOnHomePage = location.pathname === '/directory';
 
     // Find primary member name if exists (supports both user account and phone OTP login)
     const primaryMember = authUser?.member || userData?.membersArray?.[0];
@@ -97,7 +97,7 @@ const Navbar = () => {
                             <div className="flex items-center space-x-2">
                                 {/* Navigation Links */}
                                 <button
-                                    onClick={() => navigate('/')}
+                                    onClick={() => navigate('/directory')}
                                     className={`inline-flex items-center px-3 py-2 text-sm font-medium rounded-xl transition-all duration-200 ${
                                         isOnHomePage
                                             ? 'bg-primary-50 text-primary-700 font-semibold'
@@ -207,7 +207,7 @@ const Navbar = () => {
 
                                 <button
                                     onClick={() => {
-                                        navigate('/');
+                                        navigate('/directory');
                                         setMenuOpen(false);
                                     }}
                                     className={`w-full text-left px-3 py-2.5 text-sm font-medium rounded-xl flex items-center ${

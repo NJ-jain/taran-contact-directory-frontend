@@ -270,7 +270,7 @@
     "submitting": "Signing in...",
     "newHere": "New to Taran Contact?",
     "createAccount": "Create new account",
-    "backToDirectory": "← Back to Community Directory",
+    "backToDirectory": "← Back to home",
     "invalidCredentials": "Email or password is incorrect"
   },
   "nav": {
@@ -447,5 +447,43 @@
       }
     },
     "contactEmail": "nn.jain5272@gmail.com"
+  },
+  "landing": {
+    "brand": "Taran Samaj",
+    "nav": {
+      "about": "His life",
+      "journey": "Journey",
+      "teachings": "Granths",
+      "tirth": "Tirth kshetra"
+    },
+    "memberLogin": "Member login",
+    "openDirectory": "Open directory",
+    "readHisLife": "Read his life",
+    "visitTirth": "Tirth kshetra",
+    "openInMaps": "Open in Google Maps",
+    "facts": {
+      "born": "Born",
+      "samadhi": "Samadhi",
+      "granths": "Granths",
+      "tirth": "Tirth kshetra"
+    },
+    "cta": {
+      "title": "Community contact directory",
+      "text": "Family contacts, photos and addresses of Taran Samaj members are private. Sign in with your family account to view them.",
+      "register": "Register your family"
+    },
+    "scrollDown": "Scroll to explore",
+    "photoCredits": "Photo credits",
+    "prev": "Previous",
+    "next": "Next",
+    "stepOf": "{{n}} of {{total}}",
+    "granthCount": "{{count}} granths",
+    "backToTop": "Back to top",
+    "viewPhoto": "View photo",
+    "close": "Close",
+    "photoSoon": "Photo coming soon",
+    "samadhiCaption": "Samadhi of Shri Guru Taran Taran Swami, Nisai Ji",
+    "autoplay": "Play the journey",
+    "pause": "Pause"
   }
 }

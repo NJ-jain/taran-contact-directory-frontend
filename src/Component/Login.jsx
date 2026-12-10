@@ -47,7 +47,7 @@ const Login = () => {
             const from = location.state?.from;
             const target = isAdmin
                 ? (from && from.startsWith('/admin') ? from : '/admin')
-                : (from && !from.startsWith('/admin') ? from : '/');
+                : (from && !from.startsWith('/admin') ? from : '/directory');
             navigate(target, { replace: true });
             return;
         }
@@ -64,7 +64,7 @@ const Login = () => {
 
     // Already signed in: skip the form
     if (getAdminSession()) return <Navigate to="/admin" replace />;
-    if (getUserSession()) return <Navigate to="/" replace />;
+    if (getUserSession()) return <Navigate to="/directory" replace />;
 
     return (
         <AuthLayout

@@ -10,8 +10,12 @@ const apiInstance = axios.create({
 apiInstance.interceptors.request.use(
     (config) => {
         const token = localStorage.getItem("authorization");
+        const adminToken = localStorage.getItem("adminAuthorization");
         if (token) {
             config.headers.Authorization = token.startsWith('Bearer ') ? token : `Bearer ${token}`;
+        } else if (adminToken) {
+            // An admin browsing the (signed-in only) directory
+            config.headers.AdminAuthorization = adminToken.startsWith('Bearer ') ? adminToken : `Bearer ${adminToken}`;
         }
         return config;
     },

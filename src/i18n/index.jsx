@@ -10,7 +10,7 @@ export const LANGUAGES = {
 };
 
 const STORAGE_KEY = 'taran.language';
-const DEFAULT_LANGUAGE = 'en';
+const DEFAULT_LANGUAGE = 'hi';
 
 const readStoredLanguage = () => {
     try {

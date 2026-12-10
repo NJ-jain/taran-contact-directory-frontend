@@ -130,7 +130,7 @@ const AdminDashboard = ({ children, activePage }) => {
 
             <div className="space-y-3 p-3">
                 <a
-                    href="/"
+                    href="/directory"
                     target="_blank"
                     rel="noreferrer"
                     className="flex items-center justify-between rounded-xl border border-ink-line px-3 py-2.5 text-sm text-gray-400 transition-colors hover:border-white/20 hover:text-white"

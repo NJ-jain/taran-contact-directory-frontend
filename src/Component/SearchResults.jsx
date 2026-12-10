@@ -102,7 +102,7 @@ const SearchResults = () => {
                                 <button 
                                     className="w-full text-left text-sm text-primary-600 hover:text-primary-700 font-medium"
                                     onClick={() => {
-                                        navigate('/');
+                                        navigate('/directory');
                                         setIsInputFocused(false);
                                     }}
                                 >

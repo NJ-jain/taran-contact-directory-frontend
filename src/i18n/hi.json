@@ -270,7 +270,7 @@
     "submitting": "साइन इन हो रहा है...",
     "newHere": "तारण निर्देशिका में नए हैं?",
     "createAccount": "नया खाता बनाएँ",
-    "backToDirectory": "← समाज निर्देशिका पर वापस जाएँ",
+    "backToDirectory": "← मुख्य पृष्ठ पर वापस जाएँ",
     "invalidCredentials": "ईमेल या पासवर्ड गलत है"
   },
   "nav": {
@@ -447,5 +447,43 @@
       }
     },
     "contactEmail": "nn.jain5272@gmail.com"
+  },
+  "landing": {
+    "brand": "तारण समाज",
+    "nav": {
+      "about": "जीवन परिचय",
+      "journey": "जीवन यात्रा",
+      "teachings": "ग्रंथ",
+      "tirth": "तीर्थ क्षेत्र"
+    },
+    "memberLogin": "सदस्य लॉगिन",
+    "openDirectory": "निर्देशिका खोलें",
+    "readHisLife": "जीवन परिचय पढ़ें",
+    "visitTirth": "तीर्थ क्षेत्र",
+    "openInMaps": "Google Maps में खोलें",
+    "facts": {
+      "born": "जन्म",
+      "samadhi": "समाधि",
+      "granths": "ग्रंथ",
+      "tirth": "तीर्थ क्षेत्र"
+    },
+    "cta": {
+      "title": "समाज संपर्क निर्देशिका",
+      "text": "तारण समाज के परिवारों के संपर्क, फ़ोटो और पते निजी हैं। देखने के लिए अपने परिवार खाते से साइन इन करें।",
+      "register": "अपना परिवार पंजीकृत करें"
+    },
+    "scrollDown": "आगे देखें",
+    "photoCredits": "फ़ोटो श्रेय",
+    "prev": "पिछला",
+    "next": "अगला",
+    "stepOf": "{{total}} में से {{n}}",
+    "granthCount": "{{count}} ग्रंथ",
+    "backToTop": "ऊपर जाएँ",
+    "viewPhoto": "फ़ोटो देखें",
+    "close": "बंद करें",
+    "photoSoon": "फ़ोटो जल्द",
+    "samadhiCaption": "श्री गुरु तारण तरण स्वामी का समाधि स्थल, निसई जी",
+    "autoplay": "यात्रा चलाएँ",
+    "pause": "रोकें"
   }
 }
