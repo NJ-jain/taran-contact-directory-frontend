@@ -58,7 +58,10 @@
     "contactCountOne": "{{count}} contact",
     "contactCountMany": "{{count}} contacts",
     "memberCountOne": "{{count}} member",
-    "memberCountMany": "{{count}} members"
+    "memberCountMany": "{{count}} members",
+    "crashTitle": "Something went wrong",
+    "crashBody": "Please reload the page. If you use the browser translate option, turn it off for this site and use the EN / हि switch instead.",
+    "reload": "Reload"
   },
   "admin": {
     "status": {

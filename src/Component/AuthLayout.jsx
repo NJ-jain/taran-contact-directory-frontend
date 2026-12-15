@@ -79,7 +79,8 @@ export const AuthButton = ({ loading, loadingText, children, className = '', ...
         className={`w-full flex items-center justify-center gap-2 py-3 px-4 text-sm font-semibold rounded-xl text-white bg-brand-700 hover:bg-brand-800 focus:outline-none focus:ring-4 focus:ring-brand-200 disabled:opacity-60 disabled:cursor-not-allowed transition-all ${className}`}
     >
         {loading && <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />}
-        {loading ? loadingText : children}
+        {/* Keyed wrappers: React swaps whole elements instead of bare text nodes, which browser extensions may have changed */}
+        {loading ? <span key="loading">{loadingText}</span> : <span key="idle" className="inline-flex items-center gap-2">{children}</span>}
     </button>
 );
 

@@ -41,7 +41,8 @@ export function t(path, params) {
         return path;
     }
     if (!params) return value;
-    return value.replace(/\{\{\s*(\w+)\s*\}\}/g, (match, name) => (params[name] ?? params[name] === 0 ? String(params[name]) : match));
+    // Any value (0 included) fills its placeholder; only a missing one leaves {{name}} visible.
+    return value.replace(/\{\{\s*(\w+)\s*\}\}/g, (match, name) => (params[name] != null ? String(params[name]) : match));
 }
 
 export const getLanguage = () => currentLanguage;
