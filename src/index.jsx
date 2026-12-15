@@ -7,6 +7,7 @@ import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 import { store, persistor } from './store';
 import { LanguageProvider } from './i18n';
+import ErrorBoundary from './Component/ErrorBoundary';
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
@@ -14,7 +15,9 @@ root.render(
     
         <PersistGate loading={null} persistor={persistor}>
             <LanguageProvider>
-                <App />
+                <ErrorBoundary>
+                    <App />
+                </ErrorBoundary>
             </LanguageProvider>
         </PersistGate>
     </Provider>,

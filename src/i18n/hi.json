@@ -58,7 +58,10 @@
     "contactCountOne": "{{count}} संपर्क",
     "contactCountMany": "{{count}} संपर्क",
     "memberCountOne": "{{count}} सदस्य",
-    "memberCountMany": "{{count}} सदस्य"
+    "memberCountMany": "{{count}} सदस्य",
+    "crashTitle": "कुछ गड़बड़ हो गई",
+    "crashBody": "कृपया पेज दोबारा लोड करें। अगर आप ब्राउज़र का अनुवाद विकल्प इस्तेमाल करते हैं, तो इस साइट के लिए उसे बंद करें और EN / हि बटन का उपयोग करें।",
+    "reload": "दोबारा लोड करें"
   },
   "admin": {
     "status": {
